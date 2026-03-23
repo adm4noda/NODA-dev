@@ -1,0 +1,3985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NODA</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+  :root {
+    --bg-primary: #0a0a0c;
+    --bg-secondary: #121214;
+    --bg-tertiary: #1a1a1f;
+    --bg-elevated: #22222a;
+    --accent-primary: #8b5cf6;
+    --accent-secondary: #a78bfa;
+    --accent-warning: #fbbf24;
+    --accent-success: #10b981;
+    --text-primary: #ffffff;
+    --text-secondary: #d1d5db;
+    --text-tertiary: #9ca3af;
+    --border-color: #2a2a33;
+    --border-hover: #3a3a48;
+    --shadow-color: rgba(0, 0, 0, 0.5);
+    --glow-color: rgba(139, 92, 246, 0.3);
+
+    --logo-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%238b5cf6"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>');
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  /* Скроллбары */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--border-hover);
+  }
+
+  /* Шапка */
+  .toolbar {
+    background: var(--bg-secondary);
+    padding: 12px 24px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  /* Лого */
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 12px 4px 4px;
+    background: var(--bg-tertiary);
+    border-radius: 30px;
+    border: 1px solid var(--border-color);
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--accent-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: white;
+  }
+
+  .logo-text {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-primary);
+    letter-spacing: 0.5px;
+  }
+
+  .logo-text span {
+    color: var(--accent-primary);
+  }
+
+  .bpm-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-tertiary);
+    padding: 6px 16px;
+    border-radius: 30px;
+    border: 1px solid var(--border-color);
+  }
+
+  .bpm-control i {
+    color: var(--accent-primary);
+    font-size: 14px;
+  }
+
+  .bpm-control input {
+    width: 70px;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    padding: 4px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .bpm-control input:focus {
+    outline: 1px solid var(--accent-primary);
+  }
+
+  .btn {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 8px 16px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: var(--bg-elevated);
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+
+  .btn-primary {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+
+  .btn-primary:hover {
+    background: #9f7aea;
+    border-color: #9f7aea;
+  }
+
+  .select-styled {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 30px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .select-styled:hover {
+    border-color: var(--accent-primary);
+    background: var(--bg-elevated);
+  }
+
+  .workspace {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    padding: 20px;
+    gap: 20px;
+  }
+
+
+  .left-panel {
+    width: 300px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-title {
+    background: var(--bg-tertiary);
+    padding: 14px 16px;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  /* Channel rack */
+  .channel-rack {
+    padding: 16px;
+  }
+
+  .channel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  .channel-item {
+    background: var(--bg-tertiary);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-left: 3px solid var(--accent-primary);
+    font-size: 12px;
+    transition: all 0.2s ease;
+  }
+
+  .channel-item:hover {
+    background: var(--bg-elevated);
+  }
+
+  .channel-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .mixer-assign {
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 4px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  /* Библиотека сэмплов */
+  .library-section {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+  }
+
+  .sample-category {
+    margin-bottom: 12px;
+    background: var(--bg-tertiary);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .category-header {
+    background: var(--bg-elevated);
+    padding: 12px 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+  }
+
+  .category-header:hover {
+    background: #2c2c35;
+    color: var(--text-primary);
+  }
+
+  .category-header i {
+    transition: transform 0.3s ease;
+    color: var(--accent-primary);
+  }
+
+  .category-header.collapsed i {
+    transform: rotate(-90deg);
+  }
+
+  .category-content {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .category-content.collapsed {
+    display: none;
+  }
+
+
+  .category-content {
+    display: none;
+  }
+
+  .category-content:not(.collapsed) {
+    display: flex;
+  }
+
+
+  .sample-item {
+    background: var(--bg-elevated);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: grab;
+    border: 1px solid transparent;
+    user-select: none;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s ease;
+  }
+
+  .sample-item:hover {
+    border-color: var(--accent-primary);
+    background: #2f2f3a;
+  }
+
+  .sample-preview-btn {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .sample-preview-btn:hover {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+
+  .sample-preview-btn.playing {
+    background: var(--accent-warning);
+    border-color: var(--accent-warning);
+    color: var(--bg-primary);
+  }
+
+  /* Правая панель */
+  .center-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  /* Пиано ролл */
+  .piano-roll-container {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    height: 450px;
+    overflow: hidden;
+  }
+
+  .piano-toolbar {
+    padding: 12px 16px;
+    background: var(--bg-tertiary);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .tool-btn {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .tool-btn:hover {
+    background: var(--bg-elevated);
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+
+  .tool-btn.active {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+
+  .piano-roll-wrapper {
+    position: relative;
+    overflow-x: auto;
+    overflow-y: auto;
+    flex: 1;
+    background: var(--bg-primary);
+  }
+
+  .piano-roll-inner {
+    display: flex;
+    position: relative;
+  }
+
+  .piano-keys {
+    width: 70px;
+    background: var(--bg-tertiary);
+    border-right: 1px solid var(--border-color);
+    z-index: 5;
+    position: sticky;
+    left: 0;
+    flex-shrink: 0;
+  }
+
+  .piano-key {
+    height: 24px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    font-size: 9px;
+    color: var(--text-secondary);
+    transition: all 0.1s ease;
+  }
+
+  .piano-key:hover {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+
+  .piano-key.black-key {
+    background: var(--bg-elevated);
+    color: var(--accent-warning);
+    font-weight: 600;
+  }
+
+  .piano-key.black-key:hover {
+    background: #2f2f3a;
+  }
+
+  .piano-grid {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  /*canvas piano roll*/
+  #pianoCanvas {
+    display: block;
+    background: var(--bg-primary);
+    width: 5000px;
+    height: 2400px;
+    cursor: crosshair;
+  }
+
+  .piano-marker {
+    position: absolute;
+    width: 2px;
+    background: var(--accent-warning);
+    height: 2400px;
+    pointer-events: none;
+    z-index: 20;
+    top: 0;
+    left: 0; /* ИСПРАВЛЕНО: начинается с 0 */
+    box-shadow: 0 0 12px var(--accent-warning);
+  }
+
+  /* Плейлист */
+  .playlist-panel {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    height: 350px;
+    overflow: hidden;
+  }
+
+  .playlist-header {
+    padding: 12px 16px;
+    background: var(--bg-tertiary);
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .playlist-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .playlist-tracks {
+    width: 80px;
+    background: var(--bg-tertiary);
+    border-right: 1px solid var(--border-color);
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  .playlist-track {
+    height: 50px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    padding-left: 12px;
+    font-weight: 600;
+    color: var(--accent-primary);
+    background: var(--bg-tertiary);
+    font-size: 11px;
+  }
+
+  .playlist-grid-container {
+    flex: 1;
+    overflow-x: auto;
+    overflow-y: auto;
+    position: relative;
+    background: var(--bg-primary);
+  }
+
+  #playlistCanvas {
+    display: block;
+    background: var(--bg-primary);
+    width: 5000px;
+    height: 400px;
+    cursor: pointer;
+  }
+
+  .playlist-marker {
+    position: absolute;
+    width: 2px;
+    background: var(--accent-warning);
+    height: 400px;
+    pointer-events: none;
+    z-index: 20;
+    top: 0;
+    left: 0;
+    box-shadow: 0 0 12px var(--accent-warning);
+  }
+
+  .pattern-strip {
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px;
+    overflow-x: auto;
+    background: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
+    min-height: 50px;
+  }
+
+  .pattern-chip {
+    background: var(--bg-elevated);
+    padding: 6px 16px;
+    border-radius: 30px;
+    cursor: grab;
+    white-space: nowrap;
+    font-weight: 500;
+    border: 1px solid var(--border-color);
+    font-size: 11px;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+  }
+
+  .pattern-chip:hover {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+
+  /* Микшер */
+  .mixer-section {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .mixer-header {
+    padding: 12px 16px;
+    background: var(--bg-tertiary);
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .mixer-header span {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .mixer-header i {
+    color: var(--accent-primary);
+  }
+
+  .mixer-content {
+    display: flex;
+    overflow-x: auto;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .mixer-channel {
+    min-width: 100px;
+    background: var(--bg-tertiary);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-color);
+    padding: 16px 10px;
+    transition: all 0.2s ease;
+  }
+
+  .mixer-channel:hover {
+    border-color: var(--accent-primary);
+  }
+
+  .mixer-channel-header {
+    background: var(--bg-elevated);
+    padding: 6px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+  }
+
+  .mixer-knob-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .mixer-knob {
+    width: 44px;
+    height: 44px;
+    background: var(--bg-elevated);
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    position: relative;
+    cursor: pointer;
+    margin-bottom: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .mixer-knob:hover {
+    border-color: var(--accent-primary);
+  }
+
+  .mixer-knob::after {
+    content: '';
+    position: absolute;
+    width: 3px;
+    height: 16px;
+    background: var(--accent-primary);
+    left: 50%;
+    top: 4px;
+    transform: translateX(-50%) rotate(0deg);
+    border-radius: 2px;
+  }
+
+  .mixer-knob-label {
+    font-size: 9px;
+    color: var(--text-tertiary);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .mixer-knob-value {
+    font-size: 9px;
+    color: var(--accent-warning);
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .mixer-channel-footer {
+    background: var(--bg-elevated);
+    padding: 6px;
+    font-size: 9px;
+    text-align: center;
+    border-radius: 6px;
+    margin-top: 8px;
+    color: var(--text-secondary);
+  }
+
+  .mixer-master {
+    border-color: var(--accent-primary);
+    background: linear-gradient(145deg, var(--bg-tertiary), #1a1a2a);
+  }
+
+  /* Панель эффектов */
+  .fx-section {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .fx-header {
+    padding: 12px 16px;
+    background: var(--bg-tertiary);
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .fx-header span {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .fx-header i {
+    color: var(--accent-primary);
+  }
+
+  .fx-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    min-height: 250px;
+  }
+
+  .fx-sidebar {
+    width: 110px;
+    background: var(--bg-tertiary);
+    border-right: 1px solid var(--border-color);
+    padding: 12px;
+    overflow-y: auto;
+  }
+
+  .fx-channel-btn {
+    display: block;
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    text-align: left;
+    cursor: pointer;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+
+  .fx-channel-btn:hover {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+
+  .fx-channel-btn.active {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+
+  .fx-main {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  .fx-add-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .fx-add-btn {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 6px 14px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+
+  .fx-add-btn:hover {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+
+  .fx-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .fx-item {
+    width: 260px;
+    background: var(--bg-tertiary);
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+  }
+
+  .fx-item:hover {
+    border-color: var(--accent-primary);
+  }
+
+  .fx-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-weight: 600;
+    color: var(--accent-primary);
+    font-size: 12px;
+  }
+
+  .fx-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .fx-control label {
+    width: 50px;
+    font-size: 10px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .fx-control input[type="range"] {
+    flex: 1;
+    height: 4px;
+    background: var(--bg-elevated);
+    border-radius: 2px;
+    -webkit-appearance: none;
+  }
+
+  .fx-control input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    background: var(--accent-primary);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .fx-control select {
+    flex: 1;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 4px;
+    padding: 4px;
+    font-size: 10px;
+  }
+
+  .fx-control .value {
+    width: 45px;
+    text-align: right;
+    color: var(--accent-warning);
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .fx-remove {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-tertiary);
+    border-radius: 20px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-size: 9px;
+    transition: all 0.2s ease;
+  }
+
+  .fx-remove:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: white;
+  }
+
+  /* Синтезатор */
+  .synth-section {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .synth-header {
+    padding: 12px 16px;
+    background: var(--bg-tertiary);
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .synth-header span {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .synth-header i {
+    color: var(--accent-primary);
+  }
+
+  .synth-preset {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .synth-content {
+    padding: 16px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    max-height: 300px;
+    background: var(--bg-primary);
+  }
+
+  .synth-panel {
+    background: var(--bg-tertiary);
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+  }
+
+  .synth-panel:hover {
+    border-color: var(--accent-primary);
+  }
+
+  .synth-panel-title {
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--accent-primary);
+    font-size: 11px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .synth-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    justify-content: center;
+  }
+
+  .synth-knob-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+  }
+
+  .synth-knob {
+    width: 38px;
+    height: 38px;
+    background: var(--bg-elevated);
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    position: relative;
+    cursor: pointer;
+    margin-bottom: 4px;
+    transition: all 0.2s ease;
+  }
+
+  .synth-knob:hover {
+    border-color: var(--accent-primary);
+  }
+
+  .synth-knob::after {
+    content: '';
+    position: absolute;
+    width: 3px;
+    height: 14px;
+    background: var(--accent-primary);
+    left: 50%;
+    top: 3px;
+    transform: translateX(-50%) rotate(0deg);
+    border-radius: 2px;
+  }
+
+  .synth-knob-label {
+    font-size: 8px;
+    color: var(--text-tertiary);
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .synth-knob-value {
+    font-size: 8px;
+    color: var(--accent-warning);
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .synth-select {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 4px 8px;
+    width: 100%;
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  .synth-select:hover {
+    border-color: var(--accent-primary);
+  }
+
+  .synth-slider-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+  }
+
+  .synth-slider {
+    width: 100%;
+    height: 60px;
+    writing-mode: bt-lr;
+    -webkit-appearance: slider-vertical;
+    background: var(--bg-elevated);
+    border-radius: 4px;
+  }
+
+  .synth-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 4px;
+    height: 12px;
+    background: var(--accent-primary);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  .synth-slider-label {
+    font-size: 8px;
+    color: var(--text-tertiary);
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  .synth-slider-value {
+    font-size: 8px;
+    color: var(--accent-warning);
+    font-weight: 600;
+  }
+
+  /* Клавиатура синтезатора */
+  .piano-keyboard {
+    background: var(--bg-tertiary);
+    border-top: 1px solid var(--border-color);
+    padding: 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    user-select: none;
+    height: 100px;
+  }
+
+  .piano-key-horizontal {
+    display: inline-block;
+    position: relative;
+    width: 40px;
+    height: 70px;
+    background: #e5e7eb;
+    border: 1px solid #9ca3af;
+    margin-right: -1px;
+    border-radius: 0 0 8px 8px;
+    cursor: pointer;
+    color: #1f2937;
+    font-size: 10px;
+    text-align: center;
+    line-height: 85px;
+    vertical-align: top;
+    transition: all 0.1s ease;
+    font-weight: 600;
+  }
+
+  .piano-key-horizontal:hover {
+    background: #f3f4f6;
+  }
+
+  .piano-key-horizontal.black {
+    background: #1f2937;
+    color: var(--accent-warning);
+    width: 28px;
+    height: 50px;
+    margin-left: -15px;
+    margin-right: -15px;
+    z-index: 2;
+    line-height: 60px;
+    border-color: #374151;
+  }
+
+  .piano-key-horizontal.black:hover {
+    background: #2d3748;
+  }
+
+  .piano-key-horizontal:active {
+    background: var(--accent-primary);
+    color: white;
+  }
+
+  #audioInitStatus {
+    color: var(--accent-primary);
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .metronome-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border-color);
+    display: inline-block;
+    margin-left: 8px;
+    transition: all 0.1s ease;
+  }
+
+  .metronome-indicator.active {
+    background: var(--accent-warning);
+    box-shadow: 0 0 12px var(--accent-warning);
+  }
+
+  /* Индикатор экспорта */
+  .export-progress {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--accent-primary);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    z-index: 1000;
+    box-shadow: 0 8px 32px var(--shadow-color);
+    display: none;
+  }
+
+  .export-progress.show {
+    display: block;
+  }
+
+  .export-spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--border-color);
+    border-top-color: var(--accent-primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 16px;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .export-text {
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .export-subtext {
+    color: var(--text-tertiary);
+    font-size: 12px;
+  }
+
+  /* Уведомленич */
+  .notification-container {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    z-index: 5000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .notification {
+    background: var(--bg-tertiary);
+    border-left: 4px solid var(--accent-success);
+    border-radius: 8px;
+    padding: 12px 20px;
+    box-shadow: 0 8px 16px var(--shadow-color);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transform: translateX(400px);
+    opacity: 0;
+    animation: slideIn 0.3s ease forwards;
+    pointer-events: auto;
+    min-width: 280px;
+  }
+
+  .notification.error {
+    border-left-color: #ef4444;
+  }
+
+  .notification.warning {
+    border-left-color: var(--accent-warning);
+  }
+
+  .notification.info {
+    border-left-color: var(--accent-primary);
+  }
+
+  .notification i {
+    font-size: 20px;
+  }
+
+  .notification.success i {
+    color: var(--accent-success);
+  }
+
+  .notification.error i {
+    color: #ef4444;
+  }
+
+  .notification.warning i {
+    color: var(--accent-warning);
+  }
+
+  .notification.info i {
+    color: var(--accent-primary);
+  }
+
+  .notification-content {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+
+  .notification-close {
+    background: transparent;
+    border: none;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0 4px;
+  }
+
+  .notification-close:hover {
+    color: var(--text-primary);
+  }
+
+  @keyframes slideIn {
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeOut {
+    to {
+      transform: translateX(400px);
+      opacity: 0;
+    }
+  }
+  </style>
+</head>
+<body>
+  <div class="notification-container" id="notificationContainer"></div>
+
+  <!-- Индикатор экспорта -->
+  <div class="export-progress" id="exportProgress">
+    <div class="export-spinner"></div>
+    <div class="export-text">Экспорт в WAV...</div>
+    <div class="export-subtext" id="exportStatus">Подготовка...</div>
+  </div>
+
+  <div class="toolbar">
+    <!-- ЛОГО -->
+    <div class="logo">
+      <div class="logo-icon">
+        <img src="icons/logo.png" alt="logo" style="width:80px; height:40px;">
+      </div>
+    </div>
+
+    <div class="bpm-control">
+      <i class="fas fa-heartbeat"></i>
+      <input id="bpmInput" type="number" value="140" step="1" min="20" max="300">
+      <span class="metronome-indicator" id="metronomeIndicator"></span>
+    </div>
+    <button class="btn" id="initAudioBtn">
+      <i class="fas fa-play"></i>
+      INITIALIZE
+    </button>
+    <select id="timeSigNumer" class="select-styled">
+      <option value="4">4/4</option>
+      <option value="3">3/4</option>
+    </select>
+    <select id="gridResolution" class="select-styled">
+      <option value="1">1/1</option>
+      <option value="2">1/2</option>
+      <option value="4" selected>1/4</option>
+      <option value="8">1/8</option>
+      <option value="16">1/16</option>
+    </select>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn" id="playPianoBtn">
+        <i class="fas fa-play"></i>
+        PLAY PAT
+      </button>
+      <button class="btn" id="playPlaylistBtn">
+        <i class="fas fa-list"></i>
+        PLAY SONG
+      </button>
+      <button class="btn" id="stopBtn">
+        <i class="fas fa-stop"></i>
+        STOP
+      </button>
+      <button class="btn" id="metronomeBtn">
+        <i class="fas fa-metronome"></i>
+        METRONOME
+      </button>
+    </div>
+    <button class="btn btn-primary" id="exportWavBtn">
+      <i class="fas fa-download"></i>
+      Экспорт WAV
+    </button>
+    <span id="audioInitStatus">🔇 аудио не готово</span>
+  </div>
+
+  <div class="workspace">
+    <!-- Левая панель -->
+    <div class="left-panel">
+      <div class="panel-title">
+        <i class="fas fa-headphones"></i>
+        Channel rack
+      </div>
+      <div class="channel-rack">
+        <div class="channel-list" id="channelList"></div>
+      </div>
+
+      <div class="panel-title">
+        <i class="fas fa-music"></i>
+        библиотека сэмплов
+      </div>
+      <div class="library-section">
+        <!--piano category-->
+        <div class="sample-category">
+          <div class="category-header" data-category="pianо">
+            <span><i class="fas fa-music"></i> Piano</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="category-content" id="category-pianо">
+            <div class="sample-item" draggable="true" data-type="sample" data-name="classic piano" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/classic_piano.wav">
+              <span><i class="fas fa-music"></i> classic piano</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/classic_piano.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="grand piano" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/grand_piano.wav">
+              <span><i class="fas fa-music"></i> grand piano</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/grand_piano.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="soft piano" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/soft_piano.wav">
+              <span><i class="fas fa-music"></i> soft piano</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/soft_piano.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="pure EP" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/pure_el_piano.wav">
+              <span><i class="fas fa-music"></i> pure EP</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/pure_el_piano.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="lo-fi EP" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/lo-fi_el_piano.wav">
+              <span><i class="fas fa-music"></i> lo-fi EP</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/lo-fi_el_piano.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="trem EP" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/trem_el_piano.wav">
+              <span><i class="fas fa-music"></i> trem EP</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/trem_el_piano.wav">▶️</button>
+            </div>
+          </div>
+        </div>
+        <!--guitar category-->
+        <div class="sample-category">
+          <div class="category-header" data-category="guitar">
+            <span><i class="fas fa-synth"></i> Guitar</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="category-content" id="category-guitar">
+            <div class="sample-item" draggable="true" data-type="sample" data-name="twin-strings guitar" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/twin-strings-guitar.wav">
+              <span><i class="fas fa-synth"></i> twin-strings guitar</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/twin-strings-guitar.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="south-border guitar" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/south-border_guitar.wav">
+              <span><i class="fas fa-synth"></i> south-border guitar</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/south-border_guitar.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="stratus guitar" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/stratus-1_guitar.wav">
+              <span><i class="fas fa-synth"></i> stratus guitar</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/stratus-1_guitar.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="9-bit guitar" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/9-bit_guitar.wav">
+              <span><i class="fas fa-synth"></i> 9-bit guitar</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/9-bit_guitar.wav">▶️</button>
+            </div>
+          </div>
+        </div>
+        <!--strings category-->
+        <div class="sample-category">
+          <div class="category-header" data-category="strings">
+            <span><i class="fas fa-guitar"></i> Strings</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="category-content" id="category-strings">
+            <div class="sample-item" draggable="true" data-type="sample" data-name="warm strings" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/warm_strings.wav">
+              <span><i class="fas fa-guitar"></i> warm strings</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/warm_strings.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="cluster strings" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/cluster_strings.wav">
+              <span><i class="fas fa-guitar"></i> cluster strings</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/cluster_strings.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="short strings" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/short_strings.wav">
+              <span><i class="fas fa-guitar"></i> short strings</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/short_strings.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="violin strings" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/violin_strings.wav">
+              <span><i class="fas fa-guitar"></i> violin strings</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/violin_strings.wav">▶️</button>
+            </div>
+          </div>
+        </div>
+        <!--flute category-->
+        <div class="sample-category">
+          <div class="category-header" data-category="flute">
+            <span><i class="fas fa-drum"></i> Flute</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="category-content" id="category-flute">
+            <div class="sample-item" draggable="true" data-type="sample" data-name="classic flute" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/clasiic_flute.wav">
+              <span><i class="fas fa-drum"></i> classic flute</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/clasiic_flute.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="double flute" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/double_flute.wav">
+              <span><i class="fas fa-drum"></i> double flute</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/double_flute.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="ethnic flute" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/ethnic_flute.wav">
+              <span><i class="fas fa-drum"></i> ethnic flute</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/ethnic_flute.wav">▶️</button>
+            </div>
+          </div>
+        </div>
+        <!--wind category-->
+        <div class="sample-category">
+          <div class="category-header" data-category="wind">
+            <span><i class="fas fa-drum"></i> Wind</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="category-content" id="category-wind">
+            <div class="sample-item" draggable="true" data-type="sample" data-name="horn wind" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/horn_wind.wav">
+              <span><i class="fas fa-drum"></i> horn windc</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/horn_wind.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="minor wind" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/minor_wind.wav">
+              <span><i class="fas fa-drum"></i> minor wind</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/minor_wind.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="scottish wind" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/scottish_wind.wav">
+              <span><i class="fas fa-drum"></i> scottish wind</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/scottish_wind.wav">▶️</button>
+            </div>
+          </div>
+        </div>
+        <!--synth category-->
+        <div class="sample-category">
+          <div class="category-header" data-category="synth">
+            <span><i class="fas fa-drum"></i> Synth</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="category-content" id="category-synth">
+            <div class="sample-item" draggable="true" data-type="sample" data-name="super saw synth" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/super-saw_synth.wav">
+              <span><i class="fas fa-drum"></i> super saw synth</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/super-saw_synth.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="layer synth" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/layer_synth.wav">
+              <span><i class="fas fa-drum"></i> layer synth</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/layer_synth.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="reverb synth" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/reverb_synth.wav">
+              <span><i class="fas fa-drum"></i> reverb synth</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/reverb_synth.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="vintage bell synth" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/vintage-bell_synth.wav">
+              <span><i class="fas fa-drum"></i> vintage bell synth</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/vintage-bell_synth.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="arp synth" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/arp_synth.wav">
+              <span><i class="fas fa-drum"></i> arp synth</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/arp_synth.wav">▶️</button>
+            </div>
+          </div>
+        </div>
+        <!--pluck category-->
+        <div class="sample-category">
+          <div class="category-header" data-category="pluck">
+            <span><i class="fas fa-drum"></i> Pluck</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="category-content" id="category-pluck">
+            <div class="sample-item" draggable="true" data-type="sample" data-name="simple pluck" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/simple_pluck.wav">
+              <span><i class="fas fa-drum"></i> simple pluck</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/simple_pluck.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="high pluck" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/high_pluck.wav">
+              <span><i class="fas fa-drum"></i> high pluck</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/high_pluck.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="cut pluck" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/cut_pluck.wav">
+              <span><i class="fas fa-drum"></i> cut pluck</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/cut_pluck.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="bright pluck" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/bright_pluck.wav">
+              <span><i class="fas fa-drum"></i> bright pluck</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/bright_pluck.wav">▶️</button>
+            </div>
+          </div>
+        </div>
+        <!--lead category-->
+        <div class="sample-category">
+          <div class="category-header" data-category="lead">
+            <span><i class="fas fa-drum"></i> Lead</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="category-content" id="category-lead">
+            <div class="sample-item" draggable="true" data-type="sample" data-name="classic lead" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/classic_lead.wav">
+              <span><i class="fas fa-drum"></i> classic lead</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/classic_lead.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="triangle lead" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/triangle_lead.wav">
+              <span><i class="fas fa-drum"></i> triangle lead</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/triangle_lead.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="square lead" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/square_lead.wav">
+              <span><i class="fas fa-drum"></i> square lead</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/square_lead.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="high lead" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/high_lead.wav">
+              <span><i class="fas fa-drum"></i> high lead</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/high_lead.wav">▶️</button>
+            </div>
+          </div>
+        </div>
+        <!--808 category-->
+        <div class="sample-category">
+          <div class="category-header" data-category="808">
+            <span><i class="fas fa-drum"></i> 808</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="category-content" id="category-808">
+            <div class="sample-item" draggable="true" data-type="sample" data-name="zay 808" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/zay_bass.wav">
+              <span><i class="fas fa-drum"></i> zay 808</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/zay_bass.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="spinz 808" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/spinz_bas.wav">
+              <span><i class="fas fa-drum"></i> spinz 808</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/spinz_bas.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="sub 808" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/sub_bas.wav">
+              <span><i class="fas fa-drum"></i> sub 808</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/sub_bas.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="distort 808" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/distort_bas.wav">
+              <span><i class="fas fa-drum"></i> distort 808</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/distort_bas.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="high 808" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/high_bas.wav">
+              <span><i class="fas fa-drum"></i> high 808</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/high_bas.wav">▶️</button>
+            </div>
+          </div>
+        </div>
+        <!--kick category-->
+        <div class="sample-category">
+          <div class="category-header" data-category="kick">
+            <span><i class="fas fa-drum"></i> Kick</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="category-content" id="category-kick">
+            <div class="sample-item" draggable="true" data-type="sample" data-name="hard kick" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/hard_kick.wav">
+              <span><i class="fas fa-drum"></i> hard kick</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/hard_kick.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="soft kick" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/soft_kick.wav">
+              <span><i class="fas fa-drum"></i> soft kick</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/soft_kick.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="boom-bap kick" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/boom-bap_kick.wav">
+              <span><i class="fas fa-drum"></i> boom-bap kick</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/boom-bap_kick.wav">▶️</button>
+            </div>
+          </div>
+        </div>
+        <!--hh category-->
+        <div class="sample-category">
+          <div class="category-header" data-category="hh">
+            <span><i class="fas fa-drum"></i> Hi-Hat</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="category-content" id="category-hh">
+            <div class="sample-item" draggable="true" data-type="sample" data-name="classic hh" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/classic_hh.wav">
+              <span><i class="fas fa-drum"></i> classic hh</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/classic_hh.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="attack hh" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/attack_hh.wav">
+              <span><i class="fas fa-drum"></i> attack hh</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/attack_hh.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="stereo hh" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/stereo_hh.wav">
+              <span><i class="fas fa-drum"></i> stereo hh</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/stereo_hh.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="low hh" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/low_hh.wav">
+              <span><i class="fas fa-drum"></i> low hh</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/low_hh.wav">▶️</button>
+            </div>
+          </div>
+        </div>
+        <!--oh category-->
+        <div class="sample-category">
+          <div class="category-header" data-category="oh">
+            <span><i class="fas fa-drum"></i> Open Hat</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="category-content" id="category-oh">
+            <div class="sample-item" draggable="true" data-type="sample" data-name="classic oh" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/classic_oh.wav">
+              <span><i class="fas fa-drum"></i> classic oh</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/classic_oh.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="long oh" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/long_oh.wav">
+              <span><i class="fas fa-drum"></i> long oh</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/long_oh.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="short oh" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/short_oh.wav">
+              <span><i class="fas fa-drum"></i> short oh</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/short_oh.wav">▶️</button>
+            </div>
+          </div>
+        </div>
+        <!--clap category-->
+        <div class="sample-category">
+          <div class="category-header" data-category="clap">
+            <span><i class="fas fa-drum"></i> Clap</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="category-content" id="category-clap">
+            <div class="sample-item" draggable="true" data-type="sample" data-name="classic clap" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/classic_clap.wav">
+              <span><i class="fas fa-drum"></i> classic clap</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/classic_clap.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="trap clap" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/trap_clap.wav">
+              <span><i class="fas fa-drum"></i> trap clap</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/trap_clap.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="dry clap" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/dry_clap.wav">
+              <span><i class="fas fa-drum"></i> dry clap</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/dry_clap.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="ambient clap" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/ambient_clap.wav">
+              <span><i class="fas fa-drum"></i> ambient clap</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/ambient_clap.wav">▶️</button>
+            </div>
+          </div>
+        </div>
+        <!--snare category-->
+        <div class="sample-category">
+          <div class="category-header" data-category="snare">
+            <span><i class="fas fa-drum"></i> Snare</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="category-content" id="category-snare">
+            <div class="sample-item" draggable="true" data-type="sample" data-name="classic snare" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/classic_snare.wav">
+              <span><i class="fas fa-drum"></i> classic snare</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/classic_snare.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="trap snare" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/trap_snare.wav">
+              <span><i class="fas fa-drum"></i> trap snare</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/trap_snare.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="counter snare" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/counter_snare.wav">
+              <span><i class="fas fa-drum"></i> counter snare</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/counter_snare.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="roll snare" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/roll_snare.wav">
+              <span><i class="fas fa-drum"></i> roll snare</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/roll_snare.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="tumfy snare" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/tumfy_snare.wav">
+              <span><i class="fas fa-drum"></i> tumfy snare</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/tumfy_snare.wav">▶️</button>
+            </div>
+          </div>
+        </div>
+        <!--perc category-->
+        <div class="sample-category">
+          <div class="category-header" data-category="perc">
+            <span><i class="fas fa-drum"></i> Perc</span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="category-content" id="category-perc">
+            <div class="sample-item" draggable="true" data-type="sample" data-name="falling perc" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/falling_perc.wav">
+              <span><i class="fas fa-drum"></i> falling perc</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/falling_perc.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="crash perc" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/crash_perc.wav">
+              <span><i class="fas fa-drum"></i> crash perc</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/crash_perc.wav">▶️</button>
+            </div>
+            <div class="sample-item" draggable="true" data-type="sample" data-name="cowbell perc" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/cowbell_perc.wav">
+              <span><i class="fas fa-drum"></i> cowbell perc</span>
+              <button class="sample-preview-btn" data-url="https://raw.githubusercontent.com/adm4noda/NODA-Sample-Lib/main/Samples/cowbell_perc.wav">▶️</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-title">
+          <i class="fas fa-folder-open"></i>
+          Загрузить с устройства
+        </div>
+        <div style="padding: 16px;">
+          <input type="file" id="userFiles" accept="audio/*" multiple style="width:100%; margin-bottom:12px; background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); padding: 10px; border-radius: 8px; font-size: 12px;">
+          <div id="localSamplesList" style="max-height:150px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Правая панель -->
+    <div class="center-col">
+    
+      <!-- Плейлист -->
+      <div class="playlist-panel">
+        <div class="playlist-header">
+          <span style="font-size:12px; color: var(--text-secondary);">
+            <i class="fas fa-list"></i> PLAYLIST
+          </span>
+          <span style="font-size:12px; color: var(--text-secondary);">сетка:</span>
+          <select id="playlistGridResolution" class="select-styled" style="font-size:11px; padding:4px 12px;">
+            <option value="1">1/1</option>
+            <option value="2">1/2</option>
+            <option value="4" selected>1/4</option>
+            <option value="8">1/8</option>
+          </select>
+          <button class="tool-btn" id="playlistCopyBtn">
+            <i class="fas fa-copy"></i>
+          </button>
+          <button class="tool-btn" id="playlistCutBtn">
+            <i class="fas fa-cut"></i>
+          </button>
+          <button class="tool-btn" id="playlistDeleteBtn">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+
+        <div class="pattern-strip" id="patternStrip"></div>
+
+        <div class="playlist-content">
+          <div class="playlist-tracks" id="playlistTracks">
+            <div class="playlist-track">TR1</div>
+            <div class="playlist-track">TR2</div>
+            <div class="playlist-track">TR3</div>
+            <div class="playlist-track">TR4</div>
+            <div class="playlist-track">TR5</div>
+            <div class="playlist-track">TR6</div>
+            <div class="playlist-track">TR7</div>
+            <div class="playlist-track">TR8</div>
+          </div>
+
+          <div class="playlist-grid-container" id="playlistContainer">
+            <canvas id="playlistCanvas" width="5000" height="400"></canvas>
+            <div id="playlistMarker" class="playlist-marker" style="left: 0px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Микшер -->
+      <div class="mixer-section">
+        <div class="mixer-header">
+          <span><i class="fas fa-sliders-h"></i> MIXER</span>
+        </div>
+        <div class="mixer-content" id="mixerContainer"></div>
+      </div>
+
+      <!-- Панель эффектов -->
+      <div class="fx-section">
+        <div class="fx-header">
+          <span><i class="fas fa-filter"></i> EFFECTS</span>
+        </div>
+        <div class="fx-content">
+          <div class="fx-sidebar" id="fxSidebar"></div>
+          <div class="fx-main" id="fxMain">
+            <div class="fx-add-buttons" id="fxAddButtons"></div>
+            <div class="fx-list" id="fxList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Синтезатор -->
+      <div class="synth-section">
+        <div class="synth-header">
+          <span><i class="fas fa-synth"></i> SYNTHESIZER</span>
+          <div class="synth-preset">
+            <button class="tool-btn" id="presetBasic">Basic</button>
+            <button class="tool-btn" id="presetBass">Bass</button>
+            <button class="tool-btn" id="presetLead">Lead</button>
+            <button class="tool-btn" id="presetPad">Pad</button>
+            <button class="tool-btn" id="testSynthBtn">
+              <i class="fas fa-play"></i> test
+            </button>
+          </div>
+        </div>
+        <div class="synth-content">
+          <!-- OSC1 -->
+          <div class="synth-panel">
+            <div class="synth-panel-title">OSC1</div>
+            <div class="synth-row">
+              <select id="osc1Type" class="synth-select">
+                <option value="sine">sin</option>
+                <option value="square" selected>sq</option>
+                <option value="sawtooth">saw</option>
+                <option value="triangle">tri</option>
+              </select>
+            </div>
+            <div class="synth-row">
+              <div class="synth-knob-container">
+                <div class="synth-knob" id="osc1VolumeKnob" data-param="osc1Volume" data-min="0" data-max="1" data-value="0.7"></div>
+                <div class="synth-knob-label">Vol</div>
+                <div class="synth-knob-value" id="osc1VolumeVal">0.7</div>
+              </div>
+              <div class="synth-knob-container">
+                <div class="synth-knob" id="osc1DetuneKnob" data-param="osc1Detune" data-min="-100" data-max="100" data-value="0"></div>
+                <div class="synth-knob-label">Det</div>
+                <div class="synth-knob-value" id="osc1DetuneVal">0</div>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: center;">
+                <select id="osc1Octave" class="synth-select" style="width:45px;">
+                  <option value="-2">-2</option>
+                  <option value="-1">-1</option>
+                  <option value="0" selected>0</option>
+                  <option value="1">+1</option>
+                  <option value="2">+2</option>
+                </select>
+                <span style="font-size:7px; color: var(--text-tertiary);">Oct</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- OSC2 -->
+          <div class="synth-panel">
+            <div class="synth-panel-title">OSC2</div>
+            <div class="synth-row">
+              <select id="osc2Type" class="synth-select">
+                <option value="sine">sin</option>
+                <option value="square">sq</option>
+                <option value="sawtooth">saw</option>
+                <option value="triangle">tri</option>
+              </select>
+            </div>
+            <div class="synth-row">
+              <div class="synth-knob-container">
+                <div class="synth-knob" id="osc2VolumeKnob" data-param="osc2Volume" data-min="0" data-max="1" data-value="0.5"></div>
+                <div class="synth-knob-label">Vol</div>
+                <div class="synth-knob-value" id="osc2VolumeVal">0.5</div>
+              </div>
+              <div class="synth-knob-container">
+                <div class="synth-knob" id="osc2DetuneKnob" data-param="osc2Detune" data-min="-100" data-max="100" data-value="5"></div>
+                <div class="synth-knob-label">Det</div>
+                <div class="synth-knob-value" id="osc2DetuneVal">5</div>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: center;">
+                <select id="osc2Octave" class="synth-select" style="width:45px;">
+                  <option value="-2">-2</option>
+                  <option value="-1">-1</option>
+                  <option value="0" selected>0</option>
+                  <option value="1">+1</option>
+                  <option value="2">+2</option>
+                </select>
+                <span style="font-size:7px; color: var(--text-tertiary);">Oct</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter -->
+          <div class="synth-panel">
+            <div class="synth-panel-title">Filter</div>
+            <div class="synth-row">
+              <select id="filterType" class="synth-select">
+                <option value="lowpass">Low Pass</option>
+                <option value="highpass">High Pass</option>
+                <option value="bandpass">Band Pass</option>
+                <option value="lowshelf">Low Shelf</option>
+                <option value="highshelf">High Shelf</option>
+                <option value="peaking">Peaking</option>
+                <option value="notch">Notch</option>
+              </select>
+            </div>
+            <div class="synth-row">
+              <div class="synth-knob-container">
+                <div class="synth-knob" id="filterFreqKnob" data-param="filterFreq" data-min="20" data-max="20000" data-value="8000"></div>
+                <div class="synth-knob-label">Freq</div>
+                <div class="synth-knob-value" id="filterFreqVal">8000</div>
+              </div>
+              <div class="synth-knob-container">
+                <div class="synth-knob" id="filterQKnob" data-param="filterQ" data-min="0.1" data-max="10" data-value="1"></div>
+                <div class="synth-knob-label">Q</div>
+                <div class="synth-knob-value" id="filterQVal">1.0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ADSR -->
+          <div class="synth-panel">
+            <div class="synth-panel-title">ADSR</div>
+            <div class="synth-row">
+              <div class="synth-slider-container">
+                <input type="range" id="envAttack" class="synth-slider" min="0" max="2" step="0.01" value="0.01">
+                <div class="synth-slider-label">A</div>
+                <div class="synth-slider-value" id="envAttackVal">0.01</div>
+              </div>
+              <div class="synth-slider-container">
+                <input type="range" id="envDecay" class="synth-slider" min="0" max="2" step="0.01" value="0.1">
+                <div class="synth-slider-label">D</div>
+                <div class="synth-slider-value" id="envDecayVal">0.1</div>
+              </div>
+              <div class="synth-slider-container">
+                <input type="range" id="envSustain" class="synth-slider" min="0" max="1" step="0.01" value="0.7">
+                <div class="synth-slider-label">S</div>
+                <div class="synth-slider-value" id="envSustainVal">0.7</div>
+              </div>
+              <div class="synth-slider-container">
+                <input type="range" id="envRelease" class="synth-slider" min="0" max="4" step="0.01" value="0.2">
+                <div class="synth-slider-label">R</div>
+                <div class="synth-slider-value" id="envReleaseVal">0.2</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Master -->
+          <div class="synth-panel">
+            <div class="synth-panel-title">Master</div>
+            <div class="synth-row">
+              <div class="synth-knob-container">
+                <div class="synth-knob" id="masterVolumeKnob" data-param="masterVolume" data-min="0" data-max="1" data-value="0.8"></div>
+                <div class="synth-knob-label">Vol</div>
+                <div class="synth-knob-value" id="masterVolumeVal">0.8</div>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="addSynthBtn" style="width:100%; margin-top:8px; font-size:11px; padding:8px;">
+              <i class="fas fa-plus"></i> в Channel Rack
+            </button>
+          </div>
+        </div>
+
+        <!-- Горизонтальная клавиатура -->
+        <div class="piano-keyboard" id="pianoKeyboard"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    // Переменные
+    let audioReady = false;
+    let masterBus = Tone.Destination;
+    let mixerChannels = [];
+    let metronome = null;
+    let metronomeActive = false;
+    let metronomeEvent = null;
+    let currentBpm = 140;
+    let channels = [];
+    let patterns = { 0: [] };
+    let currentPattern = 0;
+    let nextPatternId = 1;
+    let selectedNoteIds = new Set();
+    let playlistClips = [];
+    let selectedClipIds = new Set();
+    let currentTool = 'pencil';
+    let isDragging = false;
+    let dragType = null;
+    let dragData = {};
+    let animationFrame = null;
+    let currentFxChannel = 0;
+
+    // Перменные для сэмплов
+    let previewPlayer = null;
+    let currentPreviewBtn = null;
+
+    // Переменные для синта
+    let synthSettings = {
+      osc1Volume: 0.7,
+      osc1Detune: 0,
+      osc2Volume: 0.5,
+      osc2Detune: 5,
+      filterFreq: 8000,
+      filterQ: 1,
+      masterVolume: 0.8
+    };
+
+    // Перемнные для экспорта
+    let exportCounter = 1;
+
+    const PX_PER_QUARTER = 40;
+    const NOTE_HEIGHT = 24;
+    const PLAYLIST_TRACK_HEIGHT = 50;
+    const TOTAL_NOTES = 100;
+    const MIN_NOTE = 24; // C1
+    const MAX_NOTE = 108; // C8
+
+    // Увеломления
+    function showNotification(message, type = 'success', duration = 3000) {
+      const container = document.getElementById('notificationContainer');
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+
+      let icon = 'fa-check-circle';
+      if (type === 'error') icon = 'fa-exclamation-circle';
+      if (type === 'warning') icon = 'fa-exclamation-triangle';
+      if (type === 'info') icon = 'fa-info-circle';
+
+      notification.innerHTML = `
+      <i class="fas ${icon}"></i>
+      <div class="notification-content">${message}</div>
+      <button class="notification-close">&times;</button>
+      `;
+
+      container.appendChild(notification);
+
+      const closeBtn = notification.querySelector('.notification-close');
+      closeBtn.addEventListener('click', () => {
+        notification.style.animation = 'fadeOut 0.3s ease forwards';
+        setTimeout(() => notification.remove(), 300);
+      });
+
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.style.animation = 'fadeOut 0.3s ease forwards';
+          setTimeout(() => notification.remove(), 300);
+        }
+      }, duration);
+    }
+
+    // Иннициализация
+    const initAudio = async () => {
+      if (audioReady) return;
+      await Tone.start();
+      console.log('Audio started');
+
+      Tone.Transport.bpm.value = currentBpm;
+
+      const testSynth = new Tone.Synth().toDestination();
+      testSynth.triggerAttackRelease("C5", "8n");
+
+      audioReady = true;
+      document.getElementById('initAudioBtn').style.background = '#2e7d32';
+      document.getElementById('audioInitStatus').innerHTML = '🔊 готово';
+      showNotification('Аудио инициализировано', 'success');
+
+      initMixer();
+      initMetronome();
+
+      addTestChannel();
+    };
+
+    document.getElementById('initAudioBtn').addEventListener('click', initAudio);
+
+    // БПМ
+    function getDurationInSeconds(quarterDuration) {
+      return (quarterDuration * 60) / currentBpm;
+    }
+
+    const bpmInput = document.getElementById('bpmInput');
+
+    bpmInput.addEventListener('input', (e) => {
+      const newBpm = parseFloat(e.target.value) || 140;
+      currentBpm = Math.max(20, Math.min(300, newBpm));
+      Tone.Transport.bpm.rampTo(currentBpm, 0.1);
+      updateMetronome();
+
+      if (Tone.Transport.state === 'started') {
+        const currentTime = Tone.Transport.seconds;
+        Tone.Transport.stop();
+        Tone.Transport.start();
+      }
+    });
+
+    bpmInput.addEventListener('change', (e) => {
+      const newBpm = parseFloat(e.target.value) || 140;
+      currentBpm = Math.max(20, Math.min(300, newBpm));
+      Tone.Transport.bpm.value = currentBpm;
+      updateMetronome();
+    });
+
+    // Метроном
+    function initMetronome() {
+      metronome = new Tone.MembraneSynth().toDestination();
+      metronome.volume.value = -10;
+
+      document.getElementById('metronomeBtn').addEventListener('click', () => {
+        metronomeActive = !metronomeActive;
+        updateMetronome();
+
+        const btn = document.getElementById('metronomeBtn');
+        if (metronomeActive) {
+          btn.style.background = 'var(--accent-primary)';
+          showNotification('Метроном включен', 'info');
+        } else {
+          btn.style.background = '';
+          showNotification('Метроном выключен', 'info');
+        }
+      });
+    }
+
+    function updateMetronome() {
+      if (metronomeEvent) {
+        Tone.Transport.clear(metronomeEvent);
+        metronomeEvent = null;
+      }
+
+      if (metronomeActive) {
+        metronomeEvent = Tone.Transport.scheduleRepeat((time) => {
+          metronome.triggerAttackRelease("C5", "8n", time);
+          const indicator = document.getElementById('metronomeIndicator');
+          indicator.classList.add('active');
+          setTimeout(() => indicator.classList.remove('active'), 100);
+        }, "4n");
+      }
+    }
+
+    // Предпросмотр сэмплов
+    function previewSample(url, btn) {
+      if (!audioReady) {
+        initAudio().then(() => {
+          actuallyPlayPreview(url, btn);
+        });
+      } else {
+        actuallyPlayPreview(url, btn);
+      }
+    }
+
+    function actuallyPlayPreview(url, btn) {
+      if (previewPlayer && currentPreviewBtn === btn) {
+        previewPlayer.stop();
+        previewPlayer.dispose();
+        previewPlayer = null;
+        currentPreviewBtn.classList.remove('playing');
+        currentPreviewBtn.innerHTML = '▶️';
+        currentPreviewBtn = null;
+        return;
+      }
+
+      if (previewPlayer) {
+        previewPlayer.stop();
+        previewPlayer.dispose();
+        if (currentPreviewBtn) {
+          currentPreviewBtn.classList.remove('playing');
+          currentPreviewBtn.innerHTML = '▶️';
+        }
+      }
+
+      previewPlayer = new Tone.Player({
+        url: url,
+        autostart: true,
+        onload: () => {
+          console.log('Сэмпл загружен для предпрослушивания');
+          btn.classList.add('playing');
+          btn.innerHTML = '⏹️';
+          currentPreviewBtn = btn;
+        },
+        onerror: (error) => {
+          console.error('Ошибка загрузки сэмпла:', error);
+          showNotification('Ошибка загрузки сэмпла', 'error');
+          btn.classList.remove('playing');
+          btn.innerHTML = '▶️';
+          previewPlayer = null;
+          currentPreviewBtn = null;
+        }
+      }).toDestination();
+
+      setTimeout(() => {
+        if (previewPlayer && currentPreviewBtn === btn) {
+          previewPlayer.stop();
+          previewPlayer.dispose();
+          previewPlayer = null;
+          btn.classList.remove('playing');
+          btn.innerHTML = '▶️';
+          currentPreviewBtn = null;
+        }
+      }, 3000);
+    }
+
+    function setupPreviewButtons() {
+      document.querySelectorAll('.sample-preview-btn').forEach(btn => {
+        btn.removeEventListener('click', handlePreviewClick);
+        btn.addEventListener('click', handlePreviewClick);
+      });
+    }
+
+    function handlePreviewClick(e) {
+      e.stopPropagation();
+      const btn = e.currentTarget;
+      const url = btn.dataset.url;
+      previewSample(url, btn);
+    }
+
+    // Микшер с эффектами
+    function initMixer() {
+      for (let i = 0; i < 8; i++) {
+        const volume = new Tone.Volume(0);
+        const pan = new Tone.Panner(0);
+        volume.connect(pan);
+
+        if (i === 7) {
+          pan.connect(masterBus);
+        } else {
+          pan.connect(masterBus);
+        }
+
+        mixerChannels.push({
+          index: i,
+          volume: volume,
+          pan: pan,
+          volumeValue: 0,
+          panValue: 0,
+          effects: [],
+          output: pan,
+          isMaster: i === 7
+        });
+      }
+      renderMixer();
+      renderFxSidebar();
+    }
+
+    function renderMixer() {
+      const mx = document.getElementById('mixerContainer');
+      mx.innerHTML = '';
+
+      for (let i = 0; i < 8; i++) {
+        const isMaster = (i === 7);
+        const channel = mixerChannels[i];
+
+        const div = document.createElement('div');
+        div.className = `mixer-channel ${isMaster ? 'mixer-master' : ''}`;
+
+        const volDb = channel.volumeValue;
+        const volPercent = Math.round(((volDb + 60) / 66) * 100);
+        const panPercent = Math.round(((channel.panValue + 1) / 2) * 100);
+
+        div.innerHTML = `
+        <div class="mixer-channel-header">${isMaster ? 'MASTER' : `CH${i+1}`}</div>
+        <div class="mixer-knob-container">
+        <div class="mixer-knob" data-channel="${i}" data-param="volume" data-value="${volDb}" style="transform: rotate(${volPercent * 2.7 - 135}deg)"></div>
+        <div class="mixer-knob-label">Vol</div>
+        <div class="mixer-knob-value" id="vol-${i}">${volDb}dB</div>
+        </div>
+        <div class="mixer-knob-container">
+        <div class="mixer-knob" data-channel="${i}" data-param="pan" data-value="${channel.panValue}" style="transform: rotate(${panPercent * 2.7 - 135}deg)"></div>
+        <div class="mixer-knob-label">Pan</div>
+        <div class="mixer-knob-value" id="pan-${i}">${channel.panValue.toFixed(1)}</div>
+        </div>
+        <div class="mixer-channel-footer">FX:${channel.effects.length}</div>
+        `;
+        mx.appendChild(div);
+      }
+
+      document.querySelectorAll('.mixer-knob').forEach(knob => {
+        knob.addEventListener('mousedown', startKnobDrag);
+      });
+    }
+
+    function startKnobDrag(e) {
+      e.preventDefault();
+      const knob = e.currentTarget;
+      const channel = parseInt(knob.dataset.channel);
+      const param = knob.dataset.param;
+      const startY = e.clientY;
+      const startValue = parseFloat(knob.dataset.value);
+
+      function onMouseMove(e) {
+        const deltaY = startY - e.clientY;
+        let newValue;
+
+        if (param === 'volume') {
+          newValue = Math.max(-60, Math.min(6, startValue + deltaY * 0.5));
+          mixerChannels[channel].volume.volume.value = newValue;
+          mixerChannels[channel].volumeValue = newValue;
+
+          const volDisplay = document.getElementById(`vol-${channel}`);
+          if (volDisplay) volDisplay.textContent = newValue.toFixed(0) + 'dB';
+
+          const percent = ((newValue + 60) / 66) * 100;
+          knob.style.transform = `rotate(${percent * 2.7 - 135}deg)`;
+          knob.dataset.value = newValue;
+        } else {
+          newValue = Math.max(-1, Math.min(1, startValue + deltaY * 0.02));
+          mixerChannels[channel].pan.pan.value = newValue;
+          mixerChannels[channel].panValue = newValue;
+
+          const panDisplay = document.getElementById(`pan-${channel}`);
+          if (panDisplay) panDisplay.textContent = newValue.toFixed(1);
+
+          const percent = ((newValue + 1) / 2) * 100;
+          knob.style.transform = `rotate(${percent * 2.7 - 135}deg)`;
+          knob.dataset.value = newValue;
+        }
+      }
+
+      function onMouseUp() {
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+      }
+
+      document.addEventListener('mousemove', onMouseMove);
+      document.addEventListener('mouseup', onMouseUp);
+    }
+
+    // Эффекты
+    const fxTypes = {
+      reverb: {
+        name: 'Reverb',
+        create: () => new Tone.Reverb({ decay: 2, wet: 0.5 }),
+        params: ['decay', 'wet'],
+        defaults: [2, 0.5],
+        min: [0.1, 0],
+        max: [10, 1]
+      },
+      delay: {
+        name: 'Delay',
+        create: () => new Tone.FeedbackDelay({ delayTime: 0.3, feedback: 0.4, wet: 0.5 }),
+        params: ['delayTime', 'feedback', 'wet'],
+        defaults: [0.3, 0.4, 0.5],
+        min: [0, 0, 0],
+        max: [1, 1, 1]
+      },
+      distortion: {
+        name: 'Distortion',
+        create: () => new Tone.Distortion({ distortion: 0.4, wet: 0.5 }),
+        params: ['distortion', 'wet'],
+        defaults: [0.4, 0.5],
+        min: [0, 0],
+        max: [1, 1]
+      },
+      filter: {
+        name: 'Filter',
+        create: () => new Tone.Filter({ frequency: 1000, type: 'lowpass', Q: 1 }),
+        params: ['frequency', 'type', 'Q'],
+        defaults: [1000, 'lowpass', 1],
+        min: [20, null, 0.1],
+        max: [20000, null, 10],
+        typeOptions: ['lowpass', 'highpass', 'bandpass', 'lowshelf', 'highshelf', 'peaking', 'notch']
+      }
+    };
+
+    function renderFxSidebar() {
+      const sidebar = document.getElementById('fxSidebar');
+      sidebar.innerHTML = '<div style="margin-bottom:8px; color:#9cf; font-size:10px;">Каналы:</div>';
+
+      for (let i = 0; i < 8; i++) {
+        const btn = document.createElement('button');
+        btn.className = `fx-channel-btn ${i === currentFxChannel ? 'active' : ''}`;
+        btn.textContent = i === 7 ? 'MASTER' : `CH${i+1}`;
+        btn.dataset.channel = i;
+        btn.addEventListener('click', () => {
+          currentFxChannel = i;
+          renderFxSidebar();
+          renderFxList(i);
+        });
+        sidebar.appendChild(btn);
+      }
+    }
+
+    function renderFxAddButtons() {
+      const container = document.getElementById('fxAddButtons');
+      container.innerHTML = '';
+
+      Object.keys(fxTypes).forEach(type => {
+        const btn = document.createElement('button');
+        btn.className = 'fx-add-btn';
+        btn.textContent = fxTypes[type].name;
+        btn.addEventListener('click', () => addFxToChannel(currentFxChannel, type));
+        container.appendChild(btn);
+      });
+    }
+
+    function renderFxList(channel) {
+      const fxList = document.getElementById('fxList');
+      fxList.innerHTML = '';
+
+      const ch = mixerChannels[channel];
+      if (!ch) return;
+
+      if (ch.effects.length === 0) {
+        fxList.innerHTML = '<div style="color:#666; padding:16px; text-align:center;">Нет эффектов</div>';
+        return;
+      }
+
+      ch.effects.forEach((fx, index) => {
+        const fxType = fxTypes[fx.type];
+        const div = document.createElement('div');
+        div.className = 'fx-item';
+
+        let paramsHtml = '';
+        fxType.params.forEach((param, pIdx) => {
+          const value = fx.params[param] !== undefined ? fx.params[param] : fxType.defaults[pIdx];
+
+          if (param === 'type' && fxType.typeOptions) {
+            let options = '';
+            fxType.typeOptions.forEach(opt => {
+              options += `<option value="${opt}" ${value === opt ? 'selected' : ''}>${opt}</option>`;
+            });
+
+            paramsHtml += `
+            <div class="fx-control">
+            <label>${param}</label>
+            <select data-channel="${channel}" data-fx-index="${index}" data-param="${param}">
+            ${options}
+            </select>
+            <span class="value"></span>
+            </div>
+            `;
+          } else {
+            paramsHtml += `
+            <div class="fx-control">
+            <label>${param}</label>
+            <input type="range" min="${fxType.min[pIdx]}" max="${fxType.max[pIdx]}" step="0.01" value="${value}" data-channel="${channel}" data-fx-index="${index}" data-param="${param}">
+            <span class="value">${value.toFixed(2)}</span>
+            </div>
+            `;
+          }
+        });
+
+        div.innerHTML = `
+        <div class="fx-item-header">
+        <span>${fxType.name}</span>
+        <button class="fx-remove" data-channel="${channel}" data-fx-index="${index}">✖</button>
+        </div>
+        <div class="fx-item-controls">
+        ${paramsHtml}
+        </div>
+        `;
+        fxList.appendChild(div);
+      });
+
+      document.querySelectorAll('.fx-remove').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const ch = parseInt(e.target.dataset.channel);
+          const idx = parseInt(e.target.dataset.fxIndex);
+          removeFx(ch, idx);
+          showNotification('Эффект удален', 'info');
+        });
+      });
+
+      document.querySelectorAll('.fx-control input[type="range"]').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const ch = parseInt(e.target.dataset.channel);
+          const idx = parseInt(e.target.dataset.fxIndex);
+          const param = e.target.dataset.param;
+          const val = parseFloat(e.target.value);
+
+          const fx = mixerChannels[ch].effects[idx];
+          if (fx.instance[param]) {
+            fx.instance[param].value = val;
+          }
+          fx.params[param] = val;
+          e.target.nextElementSibling.textContent = val.toFixed(2);
+        });
+      });
+
+      document.querySelectorAll('.fx-control select').forEach(select => {
+        select.addEventListener('change', (e) => {
+          const ch = parseInt(e.target.dataset.channel);
+          const idx = parseInt(e.target.dataset.fxIndex);
+          const param = e.target.dataset.param;
+          const val = e.target.value;
+
+          const fx = mixerChannels[ch].effects[idx];
+          if (fx.instance[param]) {
+            fx.instance[param] = val;
+          }
+          fx.params[param] = val;
+        });
+      });
+    }
+
+    function addFxToChannel(channel, type) {
+      const fxInstance = fxTypes[type].create();
+      const params = {};
+      fxTypes[type].params.forEach((p, idx) => {
+        params[p] = fxTypes[type].defaults[idx];
+      });
+
+      const ch = mixerChannels[channel];
+
+      if (ch.output) {
+        ch.output.disconnect();
+      }
+
+      if (ch.effects.length === 0) {
+        ch.pan.disconnect();
+        ch.pan.connect(fxInstance);
+
+        if (ch.isMaster) {
+          fxInstance.connect(masterBus);
+        } else {
+          fxInstance.connect(masterBus);
+        }
+        ch.output = fxInstance;
+      } else {
+        const lastFx = ch.effects[ch.effects.length - 1].instance;
+        lastFx.disconnect();
+        lastFx.connect(fxInstance);
+
+        if (ch.isMaster) {
+          fxInstance.connect(masterBus);
+        } else {
+          fxInstance.connect(masterBus);
+        }
+      }
+
+      ch.effects.push({ type, instance: fxInstance, params });
+      renderFxList(channel);
+      renderMixer();
+      showNotification(`Эффект ${fxTypes[type].name} добавлен на канал ${channel === 7 ? 'MASTER' : 'CH' + (channel+1)}`, 'success');
+    }
+
+    function removeFx(channel, index) {
+      const ch = mixerChannels[channel];
+      const fx = ch.effects[index];
+
+      fx.instance.disconnect();
+      ch.effects.splice(index, 1);
+
+      ch.pan.disconnect();
+
+      if (ch.effects.length === 0) {
+        if (ch.isMaster) {
+          ch.pan.connect(masterBus);
+        } else {
+          ch.pan.connect(masterBus);
+        }
+        ch.output = ch.pan;
+      } else {
+        let lastNode = ch.pan;
+        ch.effects.forEach(eff => {
+          lastNode.connect(eff.instance);
+          lastNode = eff.instance;
+        });
+
+        if (ch.isMaster) {
+          lastNode.connect(masterBus);
+        } else {
+          lastNode.connect(masterBus);
+        }
+        ch.output = lastNode;
+      }
+
+      renderFxList(channel);
+      renderMixer();
+    }
+
+    renderFxAddButtons();
+
+    // Функции для инструментов
+    function getCurrentChannel() {
+      const chId = document.getElementById('pianoInstrumentSelect').value;
+      return channels.find(c => c.id === chId);
+    }
+
+    function playPianoRollNote(midiNote, quarterDuration = 0.25) {
+      if (!audioReady) {
+        initAudio().then(() => playNoteWithChannel(midiNote, quarterDuration, getCurrentChannel()));
+      } else {
+        playNoteWithChannel(midiNote, quarterDuration, getCurrentChannel());
+      }
+    }
+
+    function playSynthNote(midiNote, quarterDuration = 0.25) {
+      if (!audioReady) {
+        initAudio().then(() => playSynthNoteWithSettings(midiNote, quarterDuration));
+      } else {
+        playSynthNoteWithSettings(midiNote, quarterDuration);
+      }
+    }
+
+    function playNoteWithChannel(midiNote, quarterDuration, channel) {
+      if (!channel) return;
+
+      const noteName = Tone.Frequency(midiNote, "midi").toNote();
+      const durationInSeconds = getDurationInSeconds(quarterDuration);
+
+      if (channel.type === 'sample' && channel.sampler) {
+        const mixerChannel = mixerChannels[channel.mixerChannel || 0];
+        channel.sampler.connect(mixerChannel.volume);
+        channel.sampler.triggerAttackRelease(noteName, durationInSeconds);
+      } else if (channel.type === 'synth') {
+        playSynthNoteWithSettings(midiNote, quarterDuration);
+      }
+    }
+
+    function playSynthNoteWithSettings(midiNote, quarterDuration) {
+      const osc1Type = document.getElementById('osc1Type').value;
+      const osc2Type = document.getElementById('osc2Type').value;
+      const osc1Octave = parseInt(document.getElementById('osc1Octave').value);
+      const osc2Octave = parseInt(document.getElementById('osc2Octave').value);
+      const attack = parseFloat(document.getElementById('envAttack').value);
+      const decay = parseFloat(document.getElementById('envDecay').value);
+      const sustain = parseFloat(document.getElementById('envSustain').value);
+      const release = parseFloat(document.getElementById('envRelease').value);
+      const filterType = document.getElementById('filterType').value;
+
+      const filter = new Tone.Filter({
+        type: filterType,
+        frequency: synthSettings.filterFreq,
+        Q: synthSettings.filterQ
+      });
+
+      const ampEnv = new Tone.AmplitudeEnvelope({
+        attack,
+        decay,
+        sustain,
+        release
+      });
+
+      const osc1 = new Tone.Oscillator({
+        type: osc1Type,
+        volume: Tone.gainToDb(synthSettings.osc1Volume * synthSettings.masterVolume)
+      });
+
+      const osc2 = new Tone.Oscillator({
+        type: osc2Type,
+        volume: Tone.gainToDb(synthSettings.osc2Volume * synthSettings.masterVolume)
+      });
+
+      osc1.detune.value = synthSettings.osc1Detune;
+      osc2.detune.value = synthSettings.osc2Detune;
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(ampEnv);
+
+      const mixerChannel = mixerChannels[0];
+      ampEnv.connect(mixerChannel.volume);
+
+      const freq1 = Tone.Frequency(midiNote, "midi").transpose(osc1Octave * 12).toFrequency();
+      const freq2 = Tone.Frequency(midiNote, "midi").transpose(osc2Octave * 12).toFrequency();
+      osc1.frequency.value = freq1;
+      osc2.frequency.value = freq2;
+
+      osc1.start();
+      osc2.start();
+      ampEnv.triggerAttack();
+
+      const durationInSeconds = getDurationInSeconds(quarterDuration);
+
+      setTimeout(() => {
+        ampEnv.triggerRelease();
+        setTimeout(() => {
+          osc1.stop();
+          osc2.stop();
+          osc1.dispose();
+          osc2.dispose();
+          filter.dispose();
+          ampEnv.dispose();
+        }, release * 1000);
+      }, durationInSeconds * 1000);
+    }
+
+    // Клавиши
+    function createPianoKeys() {
+      const container = document.getElementById('pianoKeys');
+      container.innerHTML = '';
+      const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const startOctave = 1;
+
+      for (let i = TOTAL_NOTES - 1; i >= 0; i--) {
+        const noteIndex = i % 12;
+        const octave = startOctave + Math.floor(i / 12);
+        let noteName = noteNames[noteIndex] + octave;
+        if (noteNames[noteIndex].includes('#')) {
+          noteName = noteNames[noteIndex].replace('#', '♯') + octave;
+        }
+        const isBlack = noteNames[noteIndex].includes('#');
+        const midiNote = MIN_NOTE + i;
+
+        const key = document.createElement('div');
+        key.className = `piano-key ${isBlack ? 'black-key' : 'white-key'}`;
+        key.style.height = NOTE_HEIGHT + 'px';
+        key.setAttribute('data-midi', midiNote);
+        key.innerHTML = noteName;
+
+        key.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          playPianoRollNote(midiNote, 0.25);
+        });
+
+        container.appendChild(key);
+      }
+    }
+
+    // Клавиатура синтезатора
+    function createHorizontalKeyboard() {
+      const container = document.getElementById('pianoKeyboard');
+      container.innerHTML = '';
+      const notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+      for (let octave = 2; octave <= 5; octave++) {
+        for (let i = 0; i < 12; i++) {
+          const isBlack = notes[i].includes('#');
+          const noteName = notes[i] + octave;
+          const key = document.createElement('div');
+          key.className = `piano-key-horizontal ${isBlack ? 'black' : ''}`;
+          key.setAttribute('data-note', noteName);
+          key.textContent = noteName;
+
+          key.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            const midiNote = Tone.Frequency(e.target.dataset.note).toMidi();
+            playSynthNote(midiNote, 0.25);
+          });
+
+          container.appendChild(key);
+        }
+      }
+    }
+
+    // Управление крутилками синтезатора
+    function initSynthKnobs() {
+      const knobs = [
+        { element: 'osc1VolumeKnob', param: 'osc1Volume', min: 0, max: 1 },
+        { element: 'osc1DetuneKnob', param: 'osc1Detune', min: -100, max: 100 },
+        { element: 'osc2VolumeKnob', param: 'osc2Volume', min: 0, max: 1 },
+        { element: 'osc2DetuneKnob', param: 'osc2Detune', min: -100, max: 100 },
+        { element: 'filterFreqKnob', param: 'filterFreq', min: 20, max: 20000 },
+        { element: 'filterQKnob', param: 'filterQ', min: 0.1, max: 10 },
+        { element: 'masterVolumeKnob', param: 'masterVolume', min: 0, max: 1 }
+      ];
+
+      knobs.forEach(knob => {
+        const element = document.getElementById(knob.element);
+        if (!element) return;
+
+        const startValue = synthSettings[knob.param];
+        const percent = (startValue - knob.min) / (knob.max - knob.min) * 100;
+        element.style.transform = `rotate(${percent * 2.7 - 135}deg)`;
+
+        element.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          const startY = e.clientY;
+          const startVal = synthSettings[knob.param];
+
+          function onMouseMove(e) {
+            const deltaY = startY - e.clientY;
+            let newValue = startVal + (deltaY * (knob.max - knob.min) / 200);
+            newValue = Math.max(knob.min, Math.min(knob.max, newValue));
+
+            synthSettings[knob.param] = knob.param === 'filterFreq' ? Math.round(newValue) :
+            knob.param === 'filterQ' ? Math.round(newValue * 10) / 10 :
+            Math.round(newValue * 100) / 100;
+
+            const percent = (synthSettings[knob.param] - knob.min) / (knob.max - knob.min) * 100;
+            element.style.transform = `rotate(${percent * 2.7 - 135}deg)`;
+
+            const valElement = document.getElementById(knob.param + 'Val');
+            if (valElement) {
+              valElement.textContent = knob.param === 'filterFreq' ? synthSettings[knob.param] :
+              knob.param === 'filterQ' ? synthSettings[knob.param].toFixed(1) :
+              synthSettings[knob.param].toFixed(2);
+            }
+          }
+
+          function onMouseUp() {
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+          }
+
+          document.addEventListener('mousemove', onMouseMove);
+          document.addEventListener('mouseup', onMouseUp);
+        });
+      });
+    }
+
+    // Тестовая нота
+    function playTestNote(note, quarterDuration = 0.5) {
+      playSynthNoteWithSettings(Tone.Frequency(note).toMidi(), quarterDuration);
+    }
+
+    // Channel rack
+    function renderChannelRack() {
+      const container = document.getElementById('channelList');
+      container.innerHTML = '';
+      channels.forEach((ch, index) => {
+        const div = document.createElement('div');
+        div.className = 'channel-item';
+        div.innerHTML = `
+        <span class="channel-name">${ch.name}</span>
+        <select class="mixer-assign" data-id="${ch.id}">
+        ${[...Array(8).keys()].map(i => `<option value="${i}" ${ch.mixerChannel==i?'selected':''}>CH${i+1}</option>`).join('')}
+        </select>
+        `;
+        container.appendChild(div);
+      });
+      document.querySelectorAll('.mixer-assign').forEach(sel => {
+        sel.addEventListener('change', (e) => {
+          const ch = channels.find(c => c.id === e.target.dataset.id);
+          if (ch) {
+            ch.mixerChannel = parseInt(e.target.value);
+            showNotification(`Инструмент ${ch.name} перенаправлен на канал CH${ch.mixerChannel+1}`, 'info');
+          }
+        });
+      });
+      updateInstrumentSelect();
+    }
+
+    function addTestChannel() {
+      const id = 'synth_' + Date.now();
+      channels.push({
+        id,
+        name: 'синтезатор',
+        type: 'synth',
+        mixerChannel: 0
+      });
+      renderChannelRack();
+      showNotification('Канал синтезатора добавлен', 'success');
+    }
+
+    function addSampleToChannel(name, url) {
+      const id = 'sample_' + Date.now() + '_' + Math.random();
+
+      const sampler = new Tone.Sampler({
+        urls: {
+          C4: url
+        },
+        onload: () => {
+          console.log(`Сэмпл "${name}" загружен: ${url}`);
+          showNotification(`Сэмпл "${name}" загружен`, 'success');
+        },
+        onerror: (error) => {
+          console.error(`Ошибка загрузки сэмпла "${name}":`, error);
+          showNotification(`Ошибка загрузки сэмпла "${name}"`, 'error');
+        }
+      });
+
+      channels.push({
+        id,
+        name,
+        type: 'sample',
+        sampler: sampler,
+        sampleUrl: url,
+        mixerChannel: 0
+      });
+
+      renderChannelRack();
+      showNotification(`Сэмпл "${name}" добавлен в Channel rack`, 'success');
+    }
+
+    document.querySelectorAll('.sample-item').forEach(el => {
+      el.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text', JSON.stringify({
+          type: 'sample',
+          name: el.dataset.name,
+          url: el.dataset.url
+        }));
+      });
+    });
+
+    const leftPanel = document.querySelector('.left-panel');
+    leftPanel.addEventListener('dragover', (e) => e.preventDefault());
+    leftPanel.addEventListener('drop', (e) => {
+      e.preventDefault();
+      try {
+        const data = JSON.parse(e.dataTransfer.getData('text'));
+        if (data.type === 'sample' && data.name && data.url) {
+          addSampleToChannel(data.name, data.url);
+        }
+      } catch (err) {
+        console.warn('Ошибка при drop:', err);
+      }
+    });
+
+    function addSynthToChannels() {
+      const name = 'синтезатор';
+      const id = 'synth_' + Date.now();
+      channels.push({ id, name, type: 'synth', mixerChannel: 0 });
+      renderChannelRack();
+      showNotification('Пресет добавлен в Channel rack', 'success');
+    }
+
+    document.getElementById('addSynthBtn').addEventListener('click', addSynthToChannels);
+
+    function updateInstrumentSelect() {
+      const sel = document.getElementById('pianoInstrumentSelect');
+      sel.innerHTML = '';
+      channels.forEach((ch, index) => {
+        const option = document.createElement('option');
+        option.value = ch.id;
+        option.textContent = `${ch.name} (${index + 1})`;
+        sel.appendChild(option);
+      });
+    }
+
+    // Piano roll
+    function getPxPerQuarter() { return PX_PER_QUARTER; }
+
+    function snapToGrid(value, resolution) {
+      const r = resolution || parseInt(document.getElementById('gridResolution').value);
+      const step = 1 / r;
+      return Math.round(value / step) * step;
+    }
+
+    const canvas = document.getElementById('pianoCanvas');
+    const ctx = canvas.getContext('2d');
+    const selectionRect = document.getElementById('selectionRect');
+
+    canvas.width = 5000;
+    canvas.height = TOTAL_NOTES * NOTE_HEIGHT;
+
+    function drawPianoRoll() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const timeSig = parseInt(document.getElementById('timeSigNumer').value);
+      const res = parseInt(document.getElementById('gridResolution').value);
+      const pxQ = getPxPerQuarter();
+      const pxStep = pxQ / res;
+
+      ctx.fillStyle = '#14141c';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < TOTAL_NOTES; i++) {
+        const y = i * NOTE_HEIGHT;
+        if (i % 12 === 0) {
+          ctx.strokeStyle = '#8a8aff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.stroke();
+
+          ctx.fillStyle = '#abf';
+          ctx.font = 'bold 10px monospace';
+          const octave = 1 + Math.floor(i / 12);
+          ctx.fillText(`C${octave}`, 5, y + NOTE_HEIGHT - 5);
+        } else {
+          ctx.strokeStyle = '#334';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.stroke();
+        }
+      }
+
+      for (let q = 0; q <= 100 * res; q++) {
+        let x = q * pxStep;
+        let quarter = q / res;
+
+        if (quarter % timeSig === 0 && q % res === 0) {
+          ctx.strokeStyle = '#ffaa33';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvas.height);
+          ctx.stroke();
+        }
+        else if (quarter % 1 === 0 && q % res === 0) {
+          ctx.strokeStyle = '#ca9';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvas.height);
+          ctx.stroke();
+        }
+        else {
+          ctx.strokeStyle = '#3a3a55';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvas.height);
+          ctx.stroke();
+        }
+      }
+
+      if (patterns[currentPattern]) {
+        patterns[currentPattern].forEach(n => {
+          const row = TOTAL_NOTES - 1 - (n.note - MIN_NOTE);
+          if (row < 0 || row >= TOTAL_NOTES) return;
+          let x = n.time * pxQ;
+          let w = (n.duration || 1) * pxQ;
+          let y = row * NOTE_HEIGHT;
+
+          ctx.fillStyle = selectedNoteIds.has(n.id) ? '#ffaa55' : '#b19bf0';
+          ctx.fillRect(x, y, w, NOTE_HEIGHT - 2);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 8px monospace';
+          const noteName = Tone.Frequency(n.note, "midi").toNote();
+          ctx.fillText(noteName, x + 3, y + NOTE_HEIGHT / 2 + 3);
+        });
+      }
+    }
+
+    function getMousePos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
+    }
+
+    function findNoteAt(mx, my) {
+      const pxQ = getPxPerQuarter();
+      const time = mx / pxQ;
+      const row = Math.floor(my / NOTE_HEIGHT);
+      for (let n of patterns[currentPattern] || []) {
+        const noteRow = TOTAL_NOTES - 1 - (n.note - MIN_NOTE);
+        if (noteRow !== row) continue;
+        if (time >= n.time && time <= n.time + n.duration) return n;
+      }
+      return null;
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      if (!audioReady) initAudio();
+      const pos = getMousePos(e);
+      const mx = pos.x, my = pos.y;
+      const pxQ = getPxPerQuarter();
+      const time = mx / pxQ;
+      const row = Math.floor(my / NOTE_HEIGHT);
+      const note = MIN_NOTE + (TOTAL_NOTES - 1 - row);
+
+      if (e.button === 2) {
+        e.preventDefault();
+        const noteObj = findNoteAt(mx, my);
+        if (noteObj) {
+          patterns[currentPattern] = patterns[currentPattern].filter(n => n.id !== noteObj.id);
+          drawPianoRoll();
+        }
+        return;
+      }
+
+      if (e.button === 0) {
+        const noteObj = findNoteAt(mx, my);
+
+        if (noteObj) {
+          const xStart = noteObj.time * pxQ;
+          const xEnd = xStart + noteObj.duration * pxQ;
+          if (mx > xEnd - 8 && mx < xEnd + 8) {
+            isDragging = true;
+            dragType = 'resize';
+            dragData = { id: noteObj.id, startX: mx, startDur: noteObj.duration };
+            return;
+          }
+        }
+
+        if (selectedNoteIds.size > 0 && noteObj && selectedNoteIds.has(noteObj.id)) {
+          isDragging = true;
+          dragType = 'selected';
+          dragData = {
+            startTime: time,
+            startNote: note,
+            notes: Array.from(selectedNoteIds).map(id => {
+              const n = patterns[currentPattern].find(n => n.id === id);
+              return { id, time: n.time, note: n.note };
+            })
+          };
+          return;
+        }
+
+        if (currentTool === 'pencil') {
+          const chId = document.getElementById('pianoInstrumentSelect').value;
+          if (!chId || channels.length === 0) {
+            showNotification('Нет инструмента. Добавьте сэмпл или пресет синтезатора в Channel rack', 'warning');
+            return;
+          }
+          const snappedTime = snapToGrid(time);
+          const res = parseInt(document.getElementById('gridResolution').value);
+          patterns[currentPattern].push({
+            id: 'n_' + Date.now() + Math.random(),
+            note: note,
+            time: snappedTime,
+            duration: 1 / res,
+            channelId: chId
+          });
+          drawPianoRoll();
+
+          playPianoRollNote(note, 1 / res);
+        }
+        else if (currentTool === 'select') {
+          if (!noteObj) {
+            isDragging = true;
+            dragType = 'selection';
+            dragData = { startX: mx, startY: my };
+            selectionRect.style.display = 'block';
+            selectionRect.style.left = mx + 'px';
+            selectionRect.style.top = my + 'px';
+            selectionRect.style.width = '0px';
+            selectionRect.style.height = '0px';
+          }
+        }
+        else if (currentTool === 'cut') {
+          const cutTime = snapToGrid(time);
+          const res = parseInt(document.getElementById('gridResolution').value);
+          patterns[currentPattern] = patterns[currentPattern].flatMap(n => {
+            if (n.note === note && cutTime > n.time && cutTime < n.time + n.duration) {
+              const leftDur = cutTime - n.time;
+              const rightDur = n.duration - leftDur;
+              if (leftDur < 1/(res*4) || rightDur < 1/(res*4)) return [n];
+              return [
+                { ...n, id: n.id + '_l', duration: leftDur },
+                { ...n, id: n.id + '_r', time: cutTime, duration: rightDur }
+              ];
+            }
+            return [n];
+          });
+          drawPianoRoll();
+        }
+      }
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const pos = getMousePos(e);
+      const mx = pos.x, my = pos.y;
+      const pxQ = getPxPerQuarter();
+      const time = mx / pxQ;
+      const row = Math.floor(my / NOTE_HEIGHT);
+      const note = MIN_NOTE + (TOTAL_NOTES - 1 - row);
+
+      if (dragType === 'resize') {
+        const noteObj = patterns[currentPattern].find(n => n.id === dragData.id);
+        if (noteObj) {
+          const deltaX = mx - dragData.startX;
+          const deltaTime = deltaX / pxQ;
+          const minDur = 1 / parseInt(document.getElementById('gridResolution').value);
+          noteObj.duration = Math.max(minDur, dragData.startDur + deltaTime);
+          drawPianoRoll();
+        }
+      }
+      else if (dragType === 'selected') {
+        const deltaTime = time - dragData.startTime;
+        const deltaNote = note - dragData.startNote;
+
+        dragData.notes.forEach(item => {
+          const noteObj = patterns[currentPattern].find(n => n.id === item.id);
+          if (noteObj) {
+            let newTime = snapToGrid(item.time + deltaTime);
+            let newNote = Math.round(item.note + deltaNote);
+            newTime = Math.max(0, newTime);
+            newNote = Math.max(MIN_NOTE, Math.min(MAX_NOTE, newNote));
+            noteObj.time = newTime;
+            noteObj.note = newNote;
+          }
+        });
+        drawPianoRoll();
+      }
+      else if (dragType === 'selection') {
+        const left = Math.min(dragData.startX, mx);
+        const top = Math.min(dragData.startY, my);
+        const width = Math.abs(mx - dragData.startX);
+        const height = Math.abs(my - dragData.startY);
+        selectionRect.style.left = left + 'px';
+        selectionRect.style.top = top + 'px';
+        selectionRect.style.width = width + 'px';
+        selectionRect.style.height = height + 'px';
+      }
+    });
+
+    canvas.addEventListener('mouseup', (e) => {
+      if (dragType === 'selection') {
+        const pos = getMousePos(e);
+        const mx = pos.x, my = pos.y;
+        const left = Math.min(dragData.startX, mx);
+        const right = Math.max(dragData.startX, mx);
+        const top = Math.min(dragData.startY, my);
+        const bottom = Math.max(dragData.startY, my);
+
+        selectedNoteIds.clear();
+        patterns[currentPattern].forEach(n => {
+          const pxQ = getPxPerQuarter();
+          const row = TOTAL_NOTES - 1 - (n.note - MIN_NOTE);
+          const noteX = n.time * pxQ;
+          const noteY = row * NOTE_HEIGHT;
+          const noteRight = noteX + n.duration * pxQ;
+          const noteBottom = noteY + NOTE_HEIGHT;
+          if (noteRight > left && noteX < right && noteBottom > top && noteY < bottom) {
+            selectedNoteIds.add(n.id);
+          }
+        });
+        selectionRect.style.display = 'none';
+        drawPianoRoll();
+      }
+      isDragging = false;
+      dragType = null;
+      dragData = {};
+    });
+
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    document.getElementById('copySelectedBtn').addEventListener('click', () => {
+      if (selectedNoteIds.size === 0) return;
+      const selectedNotes = patterns[currentPattern].filter(n => selectedNoteIds.has(n.id));
+      const newNotes = selectedNotes.map(n => ({
+        ...n, id: 'n_' + Date.now() + Math.random(), time: n.time + 4
+      }));
+      patterns[currentPattern].push(...newNotes);
+      drawPianoRoll();
+      showNotification('Ноты скопированы', 'success');
+    });
+
+    document.getElementById('deleteSelectedBtn').addEventListener('click', () => {
+      if (selectedNoteIds.size > 0) {
+        patterns[currentPattern] = patterns[currentPattern].filter(n => !selectedNoteIds.has(n.id));
+        selectedNoteIds.clear();
+        drawPianoRoll();
+        showNotification('Ноты удалены', 'info');
+      }
+    });
+
+    // Воспроизведение пиано ролла
+    function playPianoRoll() {
+      if (!audioReady) return;
+
+      Tone.Transport.stop();
+      Tone.Transport.cancel();
+
+      const events = [];
+
+      patterns[currentPattern].forEach(n => {
+        const channel = channels.find(c => c.id === n.channelId);
+        if (!channel) return;
+
+        events.push({
+          time: n.time,
+          note: n.note,
+          quarterDuration: n.duration,
+          channel: channel
+        });
+      });
+
+      if (events.length === 0) return;
+
+      const part = new Tone.Part((time, ev) => {
+        const noteName = Tone.Frequency(ev.note, "midi").toNote();
+        const durationInSeconds = getDurationInSeconds(ev.quarterDuration);
+
+        if (ev.channel.type === 'sample' && ev.channel.sampler) {
+          const mixerChannel = mixerChannels[ev.channel.mixerChannel || 0];
+          ev.channel.sampler.connect(mixerChannel.volume);
+          ev.channel.sampler.triggerAttackRelease(noteName, durationInSeconds, time);
+        } else {
+          playSynthNoteWithSettings(ev.note, ev.quarterDuration);
+        }
+      }, events);
+
+      part.start(0);
+      Tone.Transport.start();
+
+      const marker = document.getElementById('pianoMarker');
+      const pxPerQuarter = getPxPerQuarter();
+
+      function moveMarker() {
+        if (Tone.Transport.state !== 'started') {
+          marker.style.left = '0px';
+          return;
+        }
+
+        const currentTime = Tone.Transport.seconds;
+        const quartersPerSecond = currentBpm / 60;
+        const currentQuarter = currentTime * quartersPerSecond;
+        const pos = currentQuarter * pxPerQuarter;
+        marker.style.left = pos + 'px';
+
+        animationFrame = requestAnimationFrame(moveMarker);
+      }
+      moveMarker();
+    }
+
+    // Плейлист
+    const plCanvas = document.getElementById('playlistCanvas');
+    const plCtx = plCanvas.getContext('2d');
+
+    function drawPlaylist() {
+      plCtx.clearRect(0, 0, plCanvas.width, plCanvas.height);
+      plCtx.fillStyle = '#161620';
+      plCtx.fillRect(0, 0, plCanvas.width, plCanvas.height);
+
+      const timeSig = parseInt(document.getElementById('timeSigNumer').value);
+      const pxQ = getPxPerQuarter();
+      const barWidth = timeSig * pxQ;
+
+      for (let track = 0; track < 8; track++) {
+        let y = track * PLAYLIST_TRACK_HEIGHT;
+        plCtx.strokeStyle = '#446';
+        plCtx.lineWidth = 1;
+        plCtx.beginPath();
+        plCtx.moveTo(0, y);
+        plCtx.lineTo(plCanvas.width, y);
+        plCtx.stroke();
+      }
+
+      for (let bar = 0; bar <= 100; bar++) {
+        let x = bar * barWidth;
+        if (bar % 4 === 0) {
+          plCtx.strokeStyle = '#ffaa33';
+          plCtx.lineWidth = 3;
+        } else {
+          plCtx.strokeStyle = '#686';
+          plCtx.lineWidth = 1.2;
+        }
+        plCtx.beginPath();
+        plCtx.moveTo(x, 0);
+        plCtx.lineTo(x, plCanvas.height);
+        plCtx.stroke();
+      }
+
+      playlistClips.forEach(clip => {
+        let x = clip.startBar * barWidth;
+        let y = clip.track * PLAYLIST_TRACK_HEIGHT;
+        let w = 4 * barWidth;
+        const colors = ['#b380d0', '#6ba5d0', '#7fb87f', '#d0a56b', '#d07b7b'];
+        const colorIndex = clip.patternId % colors.length;
+        plCtx.fillStyle = selectedClipIds.has(clip.id) ? '#ffaa55' : colors[colorIndex];
+        plCtx.fillRect(x, y + 5, w, PLAYLIST_TRACK_HEIGHT - 10);
+        plCtx.fillStyle = 'white';
+        plCtx.font = 'bold 10px sans-serif';
+        plCtx.fillText(`P${clip.patternId+1}`, x + 8, y + 30);
+      });
+    }
+
+    function getPlaylistMousePos(e) {
+      const rect = plCanvas.getBoundingClientRect();
+      const scaleX = plCanvas.width / rect.width;
+      const scaleY = plCanvas.height / rect.height;
+      return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
+    }
+
+    function findClipAt(mx, my) {
+      const timeSig = parseInt(document.getElementById('timeSigNumer').value);
+      const pxQ = getPxPerQuarter();
+      const barWidth = timeSig * pxQ;
+      for (let clip of playlistClips) {
+        const x1 = clip.startBar * barWidth;
+        const x2 = x1 + 4 * barWidth;
+        const y1 = clip.track * PLAYLIST_TRACK_HEIGHT;
+        const y2 = y1 + PLAYLIST_TRACK_HEIGHT;
+        if (mx >= x1 && mx <= x2 && my >= y1 && my <= y2) return clip;
+      }
+      return null;
+    }
+
+    plCanvas.addEventListener('mousedown', (e) => {
+      const pos = getPlaylistMousePos(e);
+      const mx = pos.x, my = pos.y;
+
+      if (e.button === 2) {
+        e.preventDefault();
+        const clip = findClipAt(mx, my);
+        if (clip) {
+          playlistClips = playlistClips.filter(c => c.id !== clip.id);
+          drawPlaylist();
+          showNotification('Клип удален', 'info');
+        }
+        return;
+      }
+
+      if (e.button === 0) {
+        const clip = findClipAt(mx, my);
+        if (clip) {
+          if (e.ctrlKey) {
+            if (selectedClipIds.has(clip.id)) selectedClipIds.delete(clip.id);
+            else selectedClipIds.add(clip.id);
+            drawPlaylist();
+          } else {
+            selectedClipIds.clear();
+            selectedClipIds.add(clip.id);
+            drawPlaylist();
+            isDragging = true;
+            dragType = 'clip';
+            dragData = { id: clip.id, startBar: clip.startBar, startTrack: clip.track, startX: mx, startY: my };
+          }
+        }
+      }
+    });
+
+    plCanvas.addEventListener('mousemove', (e) => {
+      if (!isDragging || dragType !== 'clip') return;
+      const pos = getPlaylistMousePos(e);
+      const mx = pos.x, my = pos.y;
+      const timeSig = parseInt(document.getElementById('timeSigNumer').value);
+      const pxQ = getPxPerQuarter();
+      const barWidth = timeSig * pxQ;
+
+      const deltaX = mx - dragData.startX;
+      const deltaY = my - dragData.startY;
+      const newBar = Math.round(dragData.startBar + deltaX / barWidth);
+      const newTrack = Math.round(dragData.startTrack + deltaY / PLAYLIST_TRACK_HEIGHT);
+
+      const clip = playlistClips.find(c => c.id === dragData.id);
+      if (clip) {
+        clip.startBar = Math.max(0, newBar);
+        clip.track = Math.max(0, Math.min(7, newTrack));
+        drawPlaylist();
+      }
+    });
+
+    plCanvas.addEventListener('mouseup', () => {
+      if (dragType === 'clip') { isDragging = false; dragType = null; dragData = {}; }
+    });
+
+    plCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    document.getElementById('patternStrip').addEventListener('dragstart', (e) => {
+      if (e.target.classList.contains('pattern-chip')) {
+        e.dataTransfer.setData('text/plain', e.target.dataset.pattern);
+      }
+    });
+
+    plCanvas.addEventListener('dragover', (e) => e.preventDefault());
+
+    plCanvas.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const patId = e.dataTransfer.getData('text/plain');
+      if (!patId) return;
+      const pos = getPlaylistMousePos(e);
+      const mx = pos.x, my = pos.y;
+      const timeSig = parseInt(document.getElementById('timeSigNumer').value);
+      const pxQ = getPxPerQuarter();
+      const barWidth = timeSig * pxQ;
+      const startBar = Math.round(mx / barWidth);
+      const track = Math.round(my / PLAYLIST_TRACK_HEIGHT);
+      if (track >= 0 && track < 8) {
+        playlistClips.push({
+          patternId: parseInt(patId),
+          startBar: startBar,
+          track: track,
+          id: 'clip_' + Date.now() + Math.random()
+        });
+        drawPlaylist();
+        showNotification('Паттерн добавлен в плейлист', 'success');
+      }
+    });
+
+    document.getElementById('playlistCopyBtn').addEventListener('click', () => {
+      if (selectedClipIds.size === 0) return;
+      const newClips = [];
+      selectedClipIds.forEach(id => {
+        const clip = playlistClips.find(c => c.id === id);
+        if (clip) {
+          newClips.push({ ...clip, id: 'clip_' + Date.now() + Math.random(), startBar: clip.startBar + 4 });
+        }
+      });
+      playlistClips.push(...newClips);
+      drawPlaylist();
+      showNotification('Клипы скопированы', 'success');
+    });
+
+    document.getElementById('playlistDeleteBtn').addEventListener('click', () => {
+      if (selectedClipIds.size > 0) {
+        playlistClips = playlistClips.filter(c => !selectedClipIds.has(c.id));
+        selectedClipIds.clear();
+        drawPlaylist();
+        showNotification('Клипы удалены', 'info');
+      }
+    });
+
+    function playPlaylist() {
+      if (!audioReady) return;
+
+      Tone.Transport.stop();
+      Tone.Transport.cancel();
+
+      const events = [];
+      let maxTime = 0;
+
+      playlistClips.forEach(clip => {
+        const patternNotes = patterns[clip.patternId] || [];
+        patternNotes.forEach(n => {
+          const channel = channels.find(c => c.id === n.channelId);
+          if (!channel) return;
+
+          const absTime = clip.startBar * 4 + n.time;
+          events.push({
+            time: absTime,
+            note: n.note,
+            quarterDuration: n.duration,
+            channel: channel
+          });
+
+          const endTime = absTime + n.duration;
+          if (endTime > maxTime) maxTime = endTime;
+        });
+      });
+
+      if (events.length === 0) return;
+
+      const part = new Tone.Part((time, ev) => {
+        const noteName = Tone.Frequency(ev.note, "midi").toNote();
+        const durationInSeconds = getDurationInSeconds(ev.quarterDuration);
+
+        if (ev.channel.type === 'sample' && ev.channel.sampler) {
+          const mixerChannel = mixerChannels[ev.channel.mixerChannel || 0];
+          ev.channel.sampler.connect(mixerChannel.volume);
+          ev.channel.sampler.triggerAttackRelease(noteName, durationInSeconds, time);
+        } else {
+          playSynthNoteWithSettings(ev.note, ev.quarterDuration);
+        }
+      }, events);
+
+      part.start(0);
+      Tone.Transport.start();
+
+      const marker = document.getElementById('playlistMarker');
+      const pxPerQuarter = getPxPerQuarter();
+
+      function moveMarker() {
+        if (Tone.Transport.state !== 'started') {
+          marker.style.left = '0px';
+          return;
+        }
+
+        const currentTime = Tone.Transport.seconds;
+        const quartersPerSecond = currentBpm / 60;
+        const currentQuarter = currentTime * quartersPerSecond;
+        const pos = currentQuarter * pxPerQuarter;
+
+        marker.style.left = pos + 'px';
+        animationFrame = requestAnimationFrame(moveMarker);
+      }
+      moveMarker();
+    }
+
+    //  ЭКСПОРТ WAV
+    async function exportWav() {
+      if (!audioReady) {
+        await initAudio();
+      }
+
+      const exportProgress = document.getElementById('exportProgress');
+      const exportStatus = document.getElementById('exportStatus');
+      exportProgress.classList.add('show');
+      exportStatus.textContent = 'Подготовка...';
+
+      Tone.Transport.stop();
+      Tone.Transport.cancel();
+
+      const events = [];
+      let maxTime = 0;
+
+      playlistClips.forEach(clip => {
+        const patternNotes = patterns[clip.patternId] || [];
+        patternNotes.forEach(n => {
+          const channel = channels.find(c => c.id === n.channelId);
+          if (!channel) return;
+
+          const absTime = clip.startBar * 4 + n.time;
+          events.push({
+            time: absTime,
+            note: n.note,
+            quarterDuration: n.duration,
+            channel: channel
+          });
+
+          const endTime = absTime + n.duration;
+          if (endTime > maxTime) maxTime = endTime;
+        });
+      });
+
+      if (events.length === 0) {
+        exportProgress.classList.remove('show');
+        showNotification('Нет событий для экспорта', 'warning');
+        return;
+      }
+
+      const durationQuarters = maxTime + 2;
+      const durationSeconds = getDurationInSeconds(durationQuarters);
+      exportStatus.textContent = `Длительность: ${durationSeconds.toFixed(1)} сек`;
+
+      const destination = Tone.Destination;
+      const context = Tone.context;
+
+      const stream = context.createMediaStreamDestination();
+      destination.connect(stream);
+
+      const mediaRecorder = new MediaRecorder(stream.stream);
+      const chunks = [];
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+          chunks.push(e.data);
+        }
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'audio/wav' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const fileName = `track_${year}-${month}-${day}-${exportCounter}.wav`;
+
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        exportCounter++;
+
+        destination.disconnect(stream);
+        exportProgress.classList.remove('show');
+        showNotification('Трек экспортирован', 'success');
+      };
+
+      mediaRecorder.start();
+      exportStatus.textContent = 'Запись...';
+
+      const part = new Tone.Part((time, ev) => {
+        const noteName = Tone.Frequency(ev.note, "midi").toNote();
+        const durationInSeconds = getDurationInSeconds(ev.quarterDuration);
+
+        if (ev.channel.type === 'sample' && ev.channel.sampler) {
+          const mixerChannel = mixerChannels[ev.channel.mixerChannel || 0];
+          ev.channel.sampler.connect(mixerChannel.volume);
+          ev.channel.sampler.triggerAttackRelease(noteName, durationInSeconds, time);
+        } else {
+          playSynthNoteWithSettings(ev.note, ev.quarterDuration);
+        }
+      }, events);
+
+      part.start(0);
+      Tone.Transport.start();
+
+      setTimeout(() => {
+        Tone.Transport.stop();
+        Tone.Transport.cancel();
+        if (mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+          exportStatus.textContent = 'Сохранение...';
+        }
+      }, durationSeconds * 1000);
+    }
+
+    // Управление
+    document.getElementById('playPianoBtn').addEventListener('click', playPianoRoll);
+    document.getElementById('playPlaylistBtn').addEventListener('click', playPlaylist);
+    document.getElementById('exportWavBtn').addEventListener('click', exportWav);
+
+    document.getElementById('stopBtn').addEventListener('click', () => {
+      Tone.Transport.stop();
+      Tone.Transport.cancel();
+      if (animationFrame) { cancelAnimationFrame(animationFrame); animationFrame = null; }
+      document.getElementById('pianoMarker').style.left = '0px';
+      document.getElementById('playlistMarker').style.left = '0px';
+      showNotification('Воспроизведение остановлено', 'info');
+    });
+
+    document.getElementById('toolPencil').addEventListener('click', () => {
+      currentTool = 'pencil';
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('toolPencil').classList.add('active');
+      showNotification('Режим: карандаш', 'info');
+    });
+
+    document.getElementById('toolSelect').addEventListener('click', () => {
+      currentTool = 'select';
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('toolSelect').classList.add('active');
+      showNotification('Режим: выделение', 'info');
+    });
+
+    document.getElementById('toolCut').addEventListener('click', () => {
+      currentTool = 'cut';
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('toolCut').classList.add('active');
+      showNotification('Режим: разрезание', 'info');
+    });
+
+    document.getElementById('newPatternBtn').addEventListener('click', () => {
+      const newId = nextPatternId++;
+      patterns[newId] = [];
+      const sel = document.getElementById('patternSelect');
+      const option = document.createElement('option');
+      option.value = newId;
+      option.textContent = `Pattern ${newId + 1}`;
+      sel.appendChild(option);
+      sel.value = newId;
+      currentPattern = newId;
+      refreshPatternStrip();
+      drawPianoRoll();
+      showNotification('Новый паттерн создан', 'success');
+    });
+
+    function refreshPatternStrip() {
+      const strip = document.getElementById('patternStrip');
+      strip.innerHTML = '';
+      for (let id in patterns) {
+        const chip = document.createElement('div');
+        chip.className = 'pattern-chip';
+        chip.draggable = true;
+        chip.dataset.pattern = id;
+        chip.textContent = `PAT${parseInt(id) + 1}`;
+        strip.appendChild(chip);
+      }
+    }
+
+    document.getElementById('patternSelect').addEventListener('change', (e) => {
+      currentPattern = parseInt(e.target.value);
+      drawPianoRoll();
+      showNotification(`Переключено на Pattern ${currentPattern + 1}`, 'info');
+    });
+
+    document.getElementById('gridResolution').addEventListener('change', drawPianoRoll);
+    document.getElementById('timeSigNumer').addEventListener('change', () => {
+      drawPianoRoll();
+      drawPlaylist();
+    });
+    document.getElementById('playlistGridResolution').addEventListener('change', drawPlaylist);
+
+    // Пресеты синтезатора
+    function updateSynthDisplays() {
+      document.getElementById('osc1VolumeVal').textContent = synthSettings.osc1Volume.toFixed(2);
+      document.getElementById('osc1DetuneVal').textContent = synthSettings.osc1Detune;
+      document.getElementById('osc2VolumeVal').textContent = synthSettings.osc2Volume.toFixed(2);
+      document.getElementById('osc2DetuneVal').textContent = synthSettings.osc2Detune;
+      document.getElementById('filterFreqVal').textContent = synthSettings.filterFreq;
+      document.getElementById('filterQVal').textContent = synthSettings.filterQ.toFixed(1);
+      document.getElementById('masterVolumeVal').textContent = synthSettings.masterVolume.toFixed(2);
+
+      document.getElementById('osc1VolumeKnob').style.transform = `rotate(${(synthSettings.osc1Volume * 270 - 135)}deg)`;
+      document.getElementById('osc1DetuneKnob').style.transform = `rotate(${((synthSettings.osc1Detune + 100) / 200 * 270 - 135)}deg)`;
+      document.getElementById('osc2VolumeKnob').style.transform = `rotate(${(synthSettings.osc2Volume * 270 - 135)}deg)`;
+      document.getElementById('osc2DetuneKnob').style.transform = `rotate(${((synthSettings.osc2Detune + 100) / 200 * 270 - 135)}deg)`;
+      document.getElementById('filterFreqKnob').style.transform = `rotate(${((Math.log10(synthSettings.filterFreq) - Math.log10(20)) / (Math.log10(20000) - Math.log10(20)) * 270 - 135)}deg)`;
+      document.getElementById('filterQKnob').style.transform = `rotate(${((synthSettings.filterQ - 0.1) / 9.9 * 270 - 135)}deg)`;
+      document.getElementById('masterVolumeKnob').style.transform = `rotate(${(synthSettings.masterVolume * 270 - 135)}deg)`;
+    }
+
+    document.getElementById('presetBasic').addEventListener('click', () => {
+      document.getElementById('osc1Type').value = 'square';
+      document.getElementById('osc2Type').value = 'sawtooth';
+      synthSettings.osc1Volume = 0.7;
+      synthSettings.osc2Volume = 0.4;
+      synthSettings.osc1Detune = 0;
+      synthSettings.osc2Detune = 7;
+      document.getElementById('envAttack').value = 0.01;
+      document.getElementById('envDecay').value = 0.1;
+      document.getElementById('envSustain').value = 0.7;
+      document.getElementById('envRelease').value = 0.2;
+      synthSettings.filterFreq = 8000;
+      synthSettings.filterQ = 1;
+      document.getElementById('filterType').value = 'lowpass';
+      synthSettings.masterVolume = 0.8;
+      updateSynthDisplays();
+      playTestNote('C4', 0.5);
+      showNotification('Пресет Basic загружен', 'success');
+    });
+
+    document.getElementById('presetBass').addEventListener('click', () => {
+      document.getElementById('osc1Type').value = 'sawtooth';
+      document.getElementById('osc2Type').value = 'square';
+      document.getElementById('osc1Octave').value = '-1';
+      document.getElementById('osc2Octave').value = '-2';
+      synthSettings.osc1Volume = 0.8;
+      synthSettings.osc2Volume = 0.6;
+      document.getElementById('envAttack').value = 0.02;
+      document.getElementById('envDecay').value = 0.15;
+      document.getElementById('envSustain').value = 0.4;
+      document.getElementById('envRelease').value = 0.1;
+      synthSettings.filterFreq = 400;
+      synthSettings.filterQ = 2;
+      document.getElementById('filterType').value = 'lowpass';
+      synthSettings.masterVolume = 0.9;
+      updateSynthDisplays();
+      playTestNote('C2', 0.5);
+      showNotification('Пресет Bass загружен', 'success');
+    });
+
+    document.getElementById('presetLead').addEventListener('click', () => {
+      document.getElementById('osc1Type').value = 'sawtooth';
+      document.getElementById('osc2Type').value = 'square';
+      synthSettings.osc1Detune = 5;
+      synthSettings.osc2Detune = -5;
+      document.getElementById('envAttack').value = 0.01;
+      document.getElementById('envDecay').value = 0.2;
+      document.getElementById('envSustain').value = 0.8;
+      document.getElementById('envRelease').value = 0.3;
+      synthSettings.filterFreq = 4000;
+      synthSettings.filterQ = 3;
+      document.getElementById('filterType').value = 'bandpass';
+      synthSettings.masterVolume = 0.85;
+      updateSynthDisplays();
+      playTestNote('C5', 0.5);
+      showNotification('Пресет Lead загружен', 'success');
+    });
+
+    document.getElementById('presetPad').addEventListener('click', () => {
+      document.getElementById('osc1Type').value = 'sine';
+      document.getElementById('osc2Type').value = 'triangle';
+      synthSettings.osc1Detune = 8;
+      synthSettings.osc2Detune = -8;
+      document.getElementById('envAttack').value = 0.5;
+      document.getElementById('envDecay').value = 0.4;
+      document.getElementById('envSustain').value = 0.8;
+      document.getElementById('envRelease').value = 2.0;
+      synthSettings.filterFreq = 2000;
+      synthSettings.filterQ = 1.5;
+      document.getElementById('filterType').value = 'lowpass';
+      synthSettings.masterVolume = 0.7;
+      updateSynthDisplays();
+      playTestNote('C4', 0.5);
+      showNotification('Пресет Pad загружен', 'success');
+    });
+
+    document.getElementById('testSynthBtn').addEventListener('click', () => {
+      playTestNote('C4', 0.5);
+      showNotification('Тестовая нота C4', 'info');
+    });
+
+    // ADSR ползунки
+    document.getElementById('envAttack').addEventListener('input', (e) => {
+      document.getElementById('envAttackVal').textContent = parseFloat(e.target.value).toFixed(2);
+    });
+
+    document.getElementById('envDecay').addEventListener('input', (e) => {
+      document.getElementById('envDecayVal').textContent = parseFloat(e.target.value).toFixed(2);
+    });
+
+    document.getElementById('envSustain').addEventListener('input', (e) => {
+      document.getElementById('envSustainVal').textContent = parseFloat(e.target.value).toFixed(2);
+    });
+
+    document.getElementById('envRelease').addEventListener('input', (e) => {
+      document.getElementById('envReleaseVal').textContent = parseFloat(e.target.value).toFixed(2);
+    });
+
+    // Локальные сэмплы
+    const localSamplesList = document.getElementById('localSamplesList');
+    const userFilesInput = document.getElementById('userFiles');
+
+    userFilesInput.addEventListener('change', (e) => {
+      Array.from(e.target.files).forEach(file => {
+        const url = URL.createObjectURL(file);
+        addLocalSampleToLibrary(file.name, url);
+      });
+      showNotification('Файлы загружены', 'success');
+    });
+
+    function addLocalSampleToLibrary(name, url) {
+      const div = document.createElement('div');
+      div.className = 'sample-item';
+      div.setAttribute('draggable', 'true');
+      div.setAttribute('data-type', 'sample');
+      div.setAttribute('data-name', name);
+      div.setAttribute('data-url', url);
+      div.innerHTML = `<span>🔊 ${name}</span>`;
+
+      const previewBtn = document.createElement('button');
+      previewBtn.className = 'sample-preview-btn';
+      previewBtn.innerHTML = '▶️';
+      previewBtn.dataset.url = url;
+      div.appendChild(previewBtn);
+
+      div.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text', JSON.stringify({
+          type: 'sample', name: name, url: url
+        }));
+      });
+
+      localSamplesList.appendChild(div);
+
+      previewBtn.addEventListener('click', handlePreviewClick);
+    }
+
+    // Категории
+    document.querySelectorAll('.category-header').forEach(header => {
+      // Все категории по умолчанию закрыты
+      const category = header.dataset.category;
+      const content = document.getElementById(`category-${category}`);
+      content.classList.add('collapsed');
+
+      header.addEventListener('click', () => {
+        const category = header.dataset.category;
+        const content = document.getElementById(`category-${category}`);
+        content.classList.toggle('collapsed');
+        header.classList.toggle('collapsed');
+      });
+    });
+
+    // Запуск
+    createPianoKeys();
+    createHorizontalKeyboard();
+    renderChannelRack();
+    drawPianoRoll();
+    drawPlaylist();
+    refreshPatternStrip();
+    updateSynthDisplays();
+    initSynthKnobs();
+
+    const patternSelect = document.getElementById('patternSelect');
+    patternSelect.innerHTML = '<option value="0">Pattern 1</option>';
+
+    setupPreviewButtons();
+
+    const observer = new MutationObserver(() => {
+      setupPreviewButtons();
+    });
+
+    observer.observe(document.getElementById('localSamplesList'), { childList: true, subtree: true });
+    observer.observe(document.querySelector('.library-section'), { childList: true, subtree: true });
+
+    // Приветственное уведомление
+    setTimeout(() => {
+      showNotification('Добро пожаловать в NODA!', 'info', 4000);
+    }, 1000);
+  })();
+</script>
+</body>
+</html>
